@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Семейный список покупок</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #f4f4f5);
+      --card: var(--tg-theme-secondary-bg-color, #ffffff);
+      --text: var(--tg-theme-text-color, #18181b);
+      --hint: var(--tg-theme-hint-color, #71717a);
+      --btn: var(--tg-theme-button-color, #2563eb);
+      --btn-text: var(--tg-theme-button-text-color, #ffffff);
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 16px 16px 84px; background: var(--bg); color: var(--text); }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    h1 { font-size: 22px; margin: 0; }
+    .refresh-btn { background: var(--card); border: none; color: var(--btn); padding: 8px 12px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    .cat-title { font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--hint); margin: 18px 4px 8px; letter-spacing: 0.5px; }
+    .card { background: var(--card); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .item { display: flex; align-items: center; padding: 14px 16px; border-bottom: 1px solid rgba(128,128,128,0.12); cursor: pointer; transition: opacity 0.2s; }
+    .item:last-child { border-bottom: none; }
+    .item.done { opacity: 0.45; }
+    .item.done .name { text-decoration: line-through; }
+    .check { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--btn); margin-right: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .item.done .check { background: var(--btn); }
+    .check svg { width: 15px; height: 15px; stroke: var(--btn-text); stroke-width: 3; fill: none; display: none; }
+    .item.done .check svg { display: block; }
+    .info { flex: 1; }
+    .name { font-size: 16px; font-weight: 500; }
+    .qty { font-size: 13px; color: var(--hint); margin-top: 2px; }
+    .empty { text-align: center; color: var(--hint); margin-top: 60px; font-size: 16px; }
+    .footer-bar { position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 16px; background: var(--bg); border-top: 1px solid rgba(128,128,128,0.15); }
+    .clear-btn { width: 100%; padding: 13px; border: none; border-radius: 12px; background: var(--btn); color: var(--btn-text); font-size: 15px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🛒 Список покупок</h1>
+    <button class="refresh-btn" onclick="loadList()">↻ Обновить</button>
+  </header>
+  <div id="app"><div class="empty">Загрузка списка...</div></div>
+  <div class="footer-bar">
+    <button class="clear-btn" onclick="hideCompleted()">Скрыть купленное с экрана</button>
+  </div>
+
+  <script>
+    // https://jungle-numbers-muze-hit.trycloudflare.com/assistant:
+    const N8N_URL = "https://trycloudflare.com";
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    let items = [];
+    let hiddenIds = JSON.parse(localStorage.getItem('hiddenIds') || '[]');
+
+    async function loadList() {
+      try {
+        const res = await fetch(`${N8N_URL}/webhook/get-list`);
+        const data = await res.json();
+        items = Array.isArray(data) ? data : [];
+        render();
+      } catch (e) {
+        document.getElementById('app').innerHTML = '<div class="empty">Нет связи с сервером.<br>Проверьте n8n.</div>';
+      }
+    }
+
+    async function toggleItem(id) {
+      const item = items.find(i => String(i.id) === String(id));
+      if (!item) return;
+      const newDone = String(item.done).toUpperCase() === 'TRUE' ? 'FALSE' : 'TRUE';
+      item.done = newDone;
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+      render();
+
+      await fetch(`${N8N_URL}/webhook/action`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: item.id, done: newDone })
+      });
+    }
+
+    function hideCompleted() {
+      items.forEach(i => {
+        if (String(i.done).toUpperCase() === 'TRUE' && !hiddenIds.includes(String(i.id))) {
+          hiddenIds.push(String(i.id));
+        }
+      });
+      localStorage.setItem('hiddenIds', JSON.stringify(hiddenIds));
+      render();
+    }
+
+    function render() {
+      const visible = items.filter(i => i.item && !hiddenIds.includes(String(i.id)));
+      if (!visible.length) {
+        document.getElementById('app').innerHTML = '<div class="empty">Список пуст! 🎉<br><br>Напишите боту в чат, что нужно купить.</div>';
+        return;
+      }
+      const groups = {};
+      visible.forEach(i => {
+        const cat = i.category || 'Другое';
+        if (!groups[cat]) groups[cat] = [];
+        groups[cat].push(i);
+      });
+
+      let html = '';
+      for (const [cat, list] of Object.entries(groups)) {
+        html += `<div class="cat-title">${cat}</div><div class="card">`;
+        list.forEach(i => {
+          const isDone = String(i.done).toUpperCase() === 'TRUE';
+          html += `
+            <div class="item ${isDone ? 'done' : ''}" onclick="toggleItem('${i.id}')">
+              <div class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+              <div class="info">
+                <div class="name">${i.item}</div>
+                <div class="qty">${i.quantity || ''}</div>
+              </div>
+            </div>`;
+        });
+        html += `</div>`;
+      }
+      document.getElementById('app').innerHTML = html;
+    }
+
+    loadList();
+    setInterval(loadList, 10000);
+  </script>
+</body>
+</html>
