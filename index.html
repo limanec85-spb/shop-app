@@ -44,27 +44,25 @@
   </header>
   <div id="app"><div class="empty">Загрузка списка...</div></div>
   <div class="footer-bar">
-    <button class="clear-btn" onclick="hideCompleted()">Скрыть купленное с экрана</button>
+    <button class="clear-btn" onclick="clearCompleted()">Удалить купленное для всех</button>
   </div>
 
   <script>
-    // https://jungle-numbers-muze-hit.trycloudflare.com/assistant:
-    const N8N_URL = "https://jungle-numbers-muze-hit.trycloudflare.com";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxAXn2j1CaSpvoVNpFt4c2oedd9UnJVljLvKgujME35OMtGrKSGqbqlKA36Yz3H-TaVfQ/exec";
 
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
     let items = [];
-    let hiddenIds = JSON.parse(localStorage.getItem('hiddenIds') || '[]');
 
     async function loadList() {
       try {
-        const res = await fetch(`${N8N_URL}/webhook/get-list`);
+        const res = await fetch(SCRIPT_URL);
         const data = await res.json();
         items = Array.isArray(data) ? data : [];
         render();
       } catch (e) {
-        document.getElementById('app').innerHTML = '<div class="empty">Нет связи с сервером.<br>Проверьте n8n.</div>';
+        document.getElementById('app').innerHTML = '<div class="empty">Ошибка загрузки списка.</div>';
       }
     }
 
@@ -76,31 +74,30 @@
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
       render();
 
-      await fetch(`${N8N_URL}/webhook/action`, {
+      await fetch(SCRIPT_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: item.id, done: newDone })
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ appAction: 'toggle', id: item.id, done: newDone })
       });
     }
 
-    function hideCompleted() {
-      items.forEach(i => {
-        if (String(i.done).toUpperCase() === 'TRUE' && !hiddenIds.includes(String(i.id))) {
-          hiddenIds.push(String(i.id));
-        }
-      });
-      localStorage.setItem('hiddenIds', JSON.stringify(hiddenIds));
+    async function clearCompleted() {
+      items = items.filter(i => String(i.done).toUpperCase() !== 'TRUE');
       render();
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ appAction: 'clearDone' })
+      });
     }
 
     function render() {
-      const visible = items.filter(i => i.item && !hiddenIds.includes(String(i.id)));
-      if (!visible.length) {
-        document.getElementById('app').innerHTML = '<div class="empty">Список пуст! 🎉<br><br>Напишите боту в чат, что нужно купить.</div>';
+      if (!items.length) {
+        document.getElementById('app').innerHTML = '<div class="empty">Список пуст! 🎉<br><br>Напишите или надиктуйте боту, что купить.</div>';
         return;
       }
       const groups = {};
-      visible.forEach(i => {
+      items.forEach(i => {
         const cat = i.category || 'Другое';
         if (!groups[cat]) groups[cat] = [];
         groups[cat].push(i);
