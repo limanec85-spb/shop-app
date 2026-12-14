@@ -32,15 +32,19 @@
     .swipe-wrap:last-child { border-bottom: none; }
     .delete-bg { position: absolute; right: 0; top: 0; bottom: 0; width: 90px; background: #ef4444; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; cursor: pointer; }
     
-    .item { position: relative; z-index: 2; background: var(--card); display: flex; align-items: center; padding: 14px 16px; cursor: pointer; transition: transform 0.2s ease, opacity 0.2s; touch-action: pan-y; user-select: none; }
+    .item { position: relative; z-index: 2; background: var(--card); display: flex; align-items: center; padding: 10px 16px 10px 8px; transition: transform 0.2s ease, opacity 0.2s; touch-action: pan-y; user-select: none; }
     .item.swiping { transition: none; }
     .item.done .name, .item.done .qty, .item.done .check { opacity: 0.45; }
     .item.done .name { text-decoration: line-through; }
-    .check { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--btn); margin-right: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    
+    /* Удобная область нажатия только вокруг квадратика */
+    .check-zone { padding: 8px 12px 8px 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .check { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--btn); display: flex; align-items: center; justify-content: center; }
     .item.done .check { background: var(--btn); }
     .check svg { width: 15px; height: 15px; stroke: var(--btn-text); stroke-width: 3; fill: none; display: none; }
     .item.done .check svg { display: block; }
-    .info { flex: 1; padding-right: 8px; }
+    
+    .info { flex: 1; padding-right: 8px; padding-top: 4px; padding-bottom: 4px; }
     .name { font-size: 16px; font-weight: 500; }
     .qty { font-size: 13px; color: var(--hint); margin-top: 2px; }
     
@@ -71,7 +75,7 @@
   </div>
 
   <script>
-    const N8N_URL = "https://fuji-lovely-audit-arabia.trycloudflare.com";
+    const N8N_URL = "https://api.telegram.org/bot9090262826:AAHYrM1krVaYPBa_JUxQ5BFdujLoiPvFExM/deleteWebhook?drop_pending_updates=true";
 
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
@@ -150,7 +154,8 @@
       });
     }
 
-    async function toggleItem(id) {
+    async function toggleItem(e, id) {
+      if (e) e.stopPropagation();
       const item = items.find(i => String(i.id) === String(id));
       if (!item) return;
       const newDone = String(item.done).toUpperCase() === 'TRUE' ? 'FALSE' : 'TRUE';
@@ -198,8 +203,8 @@
       const visible = items.filter(i => i.item && !hiddenIds.includes(String(i.id)));
       if (!visible.length) return;
       if (!confirm('Точно удалить весь список покупок?')) return;
-      items = [];
-      hiddenIds = [];
+      items = new Array();
+      hiddenIds = new Array();
       localStorage.setItem('shop_items', '[]');
       localStorage.setItem('hiddenIds', '[]');
       if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
@@ -214,21 +219,19 @@
 
     function initSwipes() {
       document.querySelectorAll('.item').forEach(el => {
-        let startX = 0, currentX = 0, isDragging = false, moved = false;
+        let startX = 0, currentX = 0, isDragging = false;
         const id = el.dataset.id;
 
         el.addEventListener('touchstart', e => {
-          if (e.target.closest('.edit-btn')) return;
-          startX = e.touches[0].clientX;
+          if (e.target.closest('.edit-btn') || e.target.closest('.check-zone')) return;
+          startX = e.touches.item(0).clientX;
           isDragging = true;
-          moved = false;
           el.classList.add('swiping');
         }, { passive: true });
 
         el.addEventListener('touchmove', e => {
           if (!isDragging) return;
-          const diff = e.touches[0].clientX - startX;
-          if (Math.abs(diff) > 8) moved = true;
+          const diff = e.touches.item(0).clientX - startX;
           if (diff < 0) {
             currentX = Math.max(diff, -160);
             el.style.transform = `translateX(${currentX}px)`;
@@ -246,14 +249,8 @@
             el.style.transform = 'translateX(-90px)';
           } else {
             el.style.transform = 'translateX(0px)';
-            if (!moved) toggleItem(id);
           }
           currentX = 0;
-        });
-
-        el.addEventListener('click', e => {
-          if (e.target.closest('.edit-btn')) return;
-          if (!('ontouchstart' in window)) toggleItem(id);
         });
       });
     }
@@ -267,7 +264,7 @@
       const groups = {};
       visible.forEach(i => {
         const cat = i.category || 'Другое';
-        if (!groups[cat]) groups[cat] = [];
+        if (!groups[cat]) groups[cat] = new Array();
         groups[cat].push(i);
       });
 
@@ -280,7 +277,9 @@
             <div class="swipe-wrap">
               <div class="delete-bg" onclick="deleteItem('${i.id}')">Удалить</div>
               <div class="item ${isDone ? 'done' : ''}" data-id="${i.id}">
-                <div class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                <div class="check-zone" onclick="toggleItem(event, '${i.id}')">
+                  <div class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                </div>
                 <div class="info">
                   <div class="name">${i.item}</div>
                   <div class="qty">${i.quantity || ''}</div>
