@@ -20,11 +20,10 @@
     h1 { font-size: 22px; margin: 0; }
     .refresh-btn { background: var(--card); border: none; color: var(--btn); padding: 8px 12px; border-radius: 10px; font-weight: 600; cursor: pointer; }
     
-    /* Панель быстрого добавления */
     .add-box { display: flex; gap: 8px; margin-bottom: 14px; }
-    .add-input { flex: 1; padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(128,128,128,0.25); background: var(--card); color: var(--text); font-size: 15px; outline: none; }
-    .add-cat { padding: 11px 8px; border-radius: 12px; border: 1px solid rgba(128,128,128,0.25); background: var(--card); color: var(--text); font-size: 13px; max-width: 115px; }
-    .add-btn { width: 44px; border: none; border-radius: 12px; background: var(--btn); color: var(--btn-text); font-size: 22px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+    .add-input { flex: 1; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(128,128,128,0.25); background: var(--card); color: var(--text); font-size: 15px; outline: none; }
+    .add-btn { width: 46px; border: none; border-radius: 12px; background: var(--btn); color: var(--btn-text); font-size: 24px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+    .add-btn:disabled { opacity: 0.5; }
 
     .cat-title { font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--hint); margin: 18px 4px 8px; letter-spacing: 0.5px; }
     .card { background: var(--card); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
@@ -52,18 +51,8 @@
   </header>
 
   <form class="add-box" onsubmit="addItem(event)">
-    <input id="newItem" class="add-input" type="text" placeholder="Добавить товар..." autocomplete="off" />
-    <select id="newCat" class="add-cat">
-      <option value="Другое">Отдел...</option>
-      <option value="Овощи и фрукты">Овощи</option>
-      <option value="Молочка">Молочка</option>
-      <option value="Мясо и рыба">Мясо/рыба</option>
-      <option value="Бакалея">Бакалея</option>
-      <option value="Хлеб и выпечка">Хлеб</option>
-      <option value="Напитки">Напитки</option>
-      <option value="Бытовая химия">Химия</option>
-    </select>
-    <button class="add-btn" type="submit">+</button>
+    <input id="newItem" class="add-input" type="text" placeholder="Что купить? (можно списком)" autocomplete="off" />
+    <button id="addBtn" class="add-btn" type="submit">+</button>
   </form>
 
   <div id="app"><div class="empty">Загрузка списка...</div></div>
@@ -73,7 +62,7 @@
   </div>
 
   <script>
-    const N8N_URL = "https://dist-hansen-attending-stranger.trycloudflare.com";
+    const N8N_URL = "https://trycloudflare.com";
 
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
@@ -95,30 +84,26 @@
     async function addItem(e) {
       e.preventDefault();
       const input = document.getElementById('newItem');
-      const catSelect = document.getElementById('newCat');
+      const btn = document.getElementById('addBtn');
       const raw = input.value.trim();
       if (!raw) return;
 
-      const name = raw.charAt(0).toUpperCase() + raw.slice(1);
-      const category = catSelect.value;
-      const newObj = {
-        id: String(Date.now()),
-        done: 'FALSE',
-        item: name,
-        quantity: '1 шт.',
-        category: category
-      };
-
-      items.push(newObj);
       input.value = '';
+      btn.disabled = true;
+      btn.textContent = '⏳';
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
-      render();
 
-      await fetch(`${N8N_URL}/webhook/action`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'add', ...newObj })
-      });
+      try {
+        await fetch(`${N8N_URL}/webhook/action`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'add', item: raw })
+        });
+        await loadList();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '+';
+      }
     }
 
     async function toggleItem(id) {
