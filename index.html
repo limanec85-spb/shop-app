@@ -61,23 +61,30 @@
     <button class="clear-all-btn" onclick="clearAll()">Очистить всё</button>
   </div>
 
-  <script>
-    const N8N_URL = "https://digit-highest-bottle-host.trycloudflare.com";
+    <script>
+    const N8N_URL = "https://establish-publisher-nevertheless-malpractice.trycloudflare.com";
 
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    let items = [];
+    let items = JSON.parse(localStorage.getItem('shop_items') || '[]');
     let hiddenIds = JSON.parse(localStorage.getItem('hiddenIds') || '[]');
+    if (items.length) render();
 
     async function loadList() {
       try {
         const res = await fetch(`${N8N_URL}/webhook/get-list`);
+        if (!res.ok) return;
         const data = await res.json();
-        items = Array.isArray(data) ? data : [];
-        render();
+        if (Array.isArray(data)) {
+          items = data;
+          localStorage.setItem('shop_items', JSON.stringify(items));
+          render();
+        }
       } catch (e) {
-        document.getElementById('app').innerHTML = '<div class="empty">Нет связи с сервером.<br>Проверьте n8n.</div>';
+        if (!items.length) {
+          document.getElementById('app').innerHTML = '<div class="empty">Нет связи с сервером.<br>Проверьте n8n.</div>';
+        }
       }
     }
 
@@ -111,6 +118,7 @@
       if (!item) return;
       const newDone = String(item.done).toUpperCase() === 'TRUE' ? 'FALSE' : 'TRUE';
       item.done = newDone;
+      localStorage.setItem('shop_items', JSON.stringify(items));
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
       render();
 
@@ -137,6 +145,7 @@
       if (!confirm('Точно удалить весь список покупок?')) return;
       items = [];
       hiddenIds = [];
+      localStorage.setItem('shop_items', '[]');
       localStorage.setItem('hiddenIds', '[]');
       if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
       render();
@@ -181,7 +190,7 @@
     }
 
     loadList();
-    setInterval(loadList, 10000);
+    setInterval(loadList, 20000);
   </script>
 </body>
 </html>
