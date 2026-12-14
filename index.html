@@ -19,7 +19,7 @@
     header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
     h1 { font-size: 20px; margin: 0; flex: 1; }
     .header-actions { display: flex; gap: 6px; }
-    .top-btn { background: var(--card); border: none; color: var(--btn); padding: 8px 11px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .top-btn { background: var(--card); border: none; color: var(--btn); padding: 8px 10px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
     
     .add-box { display: flex; gap: 8px; margin-bottom: 14px; }
     .add-input { flex: 1; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(128,128,128,0.25); background: var(--card); color: var(--text); font-size: 15px; outline: none; }
@@ -33,22 +33,22 @@
     .swipe-wrap:last-child { border-bottom: none; }
     .delete-bg { position: absolute; right: 0; top: 0; bottom: 0; width: 90px; background: #ef4444; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; cursor: pointer; }
     
-    .item { position: relative; z-index: 2; background: var(--card); display: flex; align-items: center; padding: 10px 16px 10px 8px; transition: transform 0.2s ease, opacity 0.2s; touch-action: pan-y; user-select: none; }
+    .item { position: relative; z-index: 2; background: var(--card); display: flex; align-items: center; padding: 10px 14px 10px 6px; transition: transform 0.2s ease, opacity 0.2s; touch-action: pan-y; user-select: none; }
     .item.swiping { transition: none; }
     .item.done .name, .item.done .qty, .item.done .check { opacity: 0.45; }
     .item.done .name { text-decoration: line-through; }
-    
-    .check-zone { padding: 8px 12px 8px 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+
+    .check-zone { padding: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
     .check { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--btn); display: flex; align-items: center; justify-content: center; }
     .item.done .check { background: var(--btn); }
     .check svg { width: 15px; height: 15px; stroke: var(--btn-text); stroke-width: 3; fill: none; display: none; }
     .item.done .check svg { display: block; }
-    
+
     .info { flex: 1; padding-right: 8px; }
     .name { font-size: 16px; font-weight: 500; }
     .qty { font-size: 13px; color: var(--hint); margin-top: 2px; }
     
-    .edit-btn { background: transparent; border: none; color: var(--hint); font-size: 18px; padding: 6px 10px; cursor: pointer; border-radius: 8px; }
+    .edit-btn { background: transparent; border: none; color: var(--hint); font-size: 18px; padding: 8px 10px; cursor: pointer; border-radius: 8px; }
     .edit-btn:active { background: rgba(128,128,128,0.15); }
 
     .empty { text-align: center; color: var(--hint); margin-top: 50px; font-size: 16px; }
@@ -56,24 +56,29 @@
     .clear-btn { flex: 2; padding: 13px 10px; border: none; border-radius: 12px; background: var(--btn); color: var(--btn-text); font-size: 14px; font-weight: 600; cursor: pointer; }
     .clear-all-btn { flex: 1; padding: 13px 10px; border: none; border-radius: 12px; background: #ef4444; color: #ffffff; font-size: 14px; font-weight: 600; cursor: pointer; }
 
-    /* Модальное окно рецептов */
+    /* Модальные окна рецептов */
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 50; display: none; align-items: flex-end; justify-content: center; }
     .modal-overlay.open { display: flex; }
-    .modal-sheet { background: var(--bg); width: 100%; max-width: 540px; max-height: 85vh; border-radius: 20px 20px 0 0; padding: 18px 16px 24px; overflow-y: auto; box-shadow: 0 -4px 20px rgba(0,0,0,0.18); }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .modal-head h2 { margin: 0; font-size: 19px; }
+    .modal-sheet { background: var(--bg); width: 100%; max-width: 540px; max-height: 85vh; border-radius: 20px 20px 0 0; padding: 18px 16px 24px; overflow-y: auto; box-shadow: 0 -4px 20px rgba(0,0,0,0.2); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-title { font-size: 18px; font-weight: 700; margin: 0; }
     .close-modal { background: var(--card); border: none; color: var(--text); width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+    
     .recipe-card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-    .recipe-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
-    .recipe-desc { font-size: 13px; color: var(--hint); margin-bottom: 10px; line-height: 1.35; }
-    .recipe-add { width: 100%; padding: 10px; border: none; border-radius: 10px; background: var(--btn); color: var(--btn-text); font-size: 14px; font-weight: 600; cursor: pointer; }
-    .recipe-add:disabled { opacity: 0.6; }
-    .custom-recipe-box { display: flex; gap: 8px; margin-bottom: 14px; }
+    .recipe-name { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .recipe-desc { font-size: 13px; color: var(--hint); line-height: 1.4; margin-bottom: 10px; }
+    .recipe-actions { display: flex; gap: 8px; }
+    .btn-read { flex: 1; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--btn); background: transparent; color: var(--btn); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-add-ing { flex: 1; padding: 9px 10px; border-radius: 10px; border: none; background: var(--btn); color: var(--btn-text); font-size: 13px; font-weight: 600; cursor: pointer; }
+
+    .step-list { padding-left: 18px; margin: 10px 0 16px; font-size: 14px; line-height: 1.5; }
+    .step-list li { margin-bottom: 8px; }
+    .ing-box { background: var(--card); border-radius: 12px; padding: 12px; font-size: 13px; color: var(--hint); margin-bottom: 14px; line-height: 1.4; }
   </style>
 </head>
 <body>
   <header>
-    <h1>🛒 Список</h1>
+    <h1>🛒 Список покупок</h1>
     <div class="header-actions">
       <button class="top-btn" onclick="openRecipes()">🍲 Рецепты</button>
       <button class="top-btn" onclick="loadList()">↻</button>
@@ -91,20 +96,32 @@
     <button class="clear-all-btn" onclick="clearAll()">Очистить всё</button>
   </div>
 
-  <!-- Окно лучших рецептов -->
-  <div id="recipeModal" class="modal-overlay" onclick="if(event.target===this) closeRecipes()">
+  <!-- Окно списка лучших рецептов -->
+  <div id="recipesModal" class="modal-overlay" onclick="if(event.target===this) closeRecipes()">
     <div class="modal-sheet">
-      <div class="modal-head">
-        <h2>🍲 Лучшие рецепты</h2>
+      <div class="modal-header">
+        <h2 class="modal-title">🍲 Лучшие рецепты</h2>
         <button class="close-modal" onclick="closeRecipes()">✕</button>
       </div>
-
-      <form class="custom-recipe-box" onsubmit="addCustomRecipe(event)">
-        <input id="customDish" class="add-input" type="text" placeholder="Любое блюдо (напр. Лазанья на 4 чел.)" autocomplete="off" />
+      <form class="add-box" onsubmit="addCustomRecipe(event)">
+        <input id="customDish" class="add-input" type="text" placeholder="Своё блюдо (напр. Лазанья на 4 чел)" autocomplete="off" />
         <button id="customDishBtn" class="add-btn" type="submit">+</button>
       </form>
-
       <div id="recipesList"></div>
+    </div>
+  </div>
+
+  <!-- Окно пошагового рецепта -->
+  <div id="detailModal" class="modal-overlay" onclick="if(event.target===this) closeDetail()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="detailTitle" class="modal-title">Рецепт</h2>
+        <button class="close-modal" onclick="closeDetail()">✕</button>
+      </div>
+      <div id="detailIng" class="ing-box"></div>
+      <div style="font-weight: 700; font-size: 14px; margin-bottom: 6px;">Приготовление:</div>
+      <ol id="detailSteps" class="step-list"></ol>
+      <button id="detailAddBtn" class="btn-add-ing" style="width: 100%; padding: 13px; font-size: 15px;">+ Добавить все продукты в список</button>
     </div>
   </div>
 
@@ -114,36 +131,76 @@
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    const BEST_RECIPES = [
+    const RECIPES = [
       {
-        title: "🥘 Узбекский плов (на 5 человек)",
-        desc: "Баранина или говядина 1 кг, рис девзира 1 кг, морковь 1 кг, лук 500 г, чеснок 2 головки, зира, барбарис, масло",
-        query: "Всё для узбекского плова на 5 человек: баранина или говядина 1 кг, рис девзира 1 кг, морковь 1 кг, лук репчатый 500 г, чеснок 2 головки, зира 1 уп, барбарис 1 уп, масло растительное 1 бут"
+        title: "🥘 Узбекский плов (на 5 порций)",
+        short: "Баранина или говядина, рис девзира, морковь, лук, зира, барбарис, чеснок",
+        query: "баранина или говядина 1 кг, рис девзира 1 кг, морковь 1 кг, лук репчатый 500 г, масло растительное 200 мл, чеснок 2 головки, зира 1 ст.л., барбарис 1 ст.л.",
+        steps: [
+          "Нарежьте мясо крупными кусками, лук полукольцами, а морковь — толстой соломкой.",
+          "В хорошо разогретом казане с маслом обжарьте лук до золотистого цвета, затем добавьте мясо и жарьте на сильном огне до румяной корочки.",
+          "Выложите сверху морковь, перемешайте и обжаривайте 10 минут до мягкости.",
+          "Залейте горячей водой так, чтобы она покрывала мясо, добавьте соль, зиру, барбарис и целые головки чеснока. Томите зирвак 40 минут на слабом огне.",
+          "Промойте рис до прозрачной воды, выложите ровным слоем поверх мяса, долейте кипяток на 1,5 см выше риса и готовьте на сильном огне до выкипания воды.",
+          "Соберите рис горкой, накройте крышкой и оставьте на самом тихом огне на 20 минут."
+        ]
       },
       {
-        title: "🍲 Наваристый борщ с говядиной",
-        desc: "Говядина на кости 800 г, свёкла 2 шт, капуста 500 г, картофель 4 шт, морковь, лук, томатная паста, сметана, зелень",
-        query: "Всё для борща: говядина на кости 800 г, свёкла 2 шт, капуста белокочанная 500 г, картофель 4 шт, морковь 2 шт, лук репчатый 2 шт, томатная паста 1 банка, сметана 1 уп, укроп и петрушка 1 пучок"
+        title: "🍲 Наваристый борщ со сметаной",
+        short: "Говядина на кости, свёкла, капуста, картофель, морковь, томатная паста, сметана",
+        query: "говядина на кости 800 г, свекла 2 шт, капуста белокочанная 400 г, картофель 4 шт, морковь 1 шт, лук репчатый 1 шт, томатная паста 2 ст.л., сметана 200 г, чеснок 3 зубчика, укроп 1 пучок",
+        steps: [
+          "Сварите мясной бульон из говядины на кости (около 1,5 часов), снимите пену и выньте мясо.",
+          "Натрите свёклу и морковь, нарежьте лук. Обжарьте овощи на сковороде с томатной пастой и 2 половниками бульона 15 минут.",
+          "В кипящий бульон отправьте нарезанный картофель, через 10 минут — нашинкованную капусту.",
+          "Добавьте тушёную свёклу с зажаркой, нарезанное мясо, лавровый лист, соль и перец. Варите ещё 10 минут.",
+          "В конце добавьте измельчённый чеснок и зелень, снимите с огня и дайте настояться 20 минут. Подавайте со сметаной."
+        ]
       },
       {
         title: "🍝 Паста Карбонара",
-        desc: "Спагетти 400 г, бекон или грудинка 200 г, сыр пармезан 150 г, яйца 4 шт, чеснок, чёрный перец",
-        query: "Всё для пасты Карбонара: спагетти 1 уп, бекон 200 г, сыр пармезан 150 г, яйца куриные 1 дес, чеснок 1 головка"
+        short: "Спагетти, бекон или грудинка, сыр пармезан, яйца, сливки, чеснок",
+        query: "спагетти 400 г, бекон сырокопченый 200 г, сыр пармезан 150 г, яйца куриные 4 шт, чеснок 2 зубчика, черный перец молотый",
+        steps: [
+          "Поставьте вариться спагетти в подсоленной воде до состояния аль денте (на 1 минуту меньше, чем указано на пачке).",
+          "Нарежьте бекон небольшими полосками и обжарьте на сковороде с раздавленным зубчиком чеснока до хруста, затем уберите чеснок.",
+          "В миске взбейте 3 желтка и 1 целое яйцо с тёртым пармезаном и чёрным перцем.",
+          "Переложите горячие спагетти прямо в сковороду к бекону, добавьте половник воды от пасты и снимите с огня.",
+          "Влейте яично-сырную смесь, быстро перемешайте, чтобы получился нежный кремовый соус без сворачивания яиц."
+        ]
       },
       {
         title: "🥗 Салат Цезарь с курицей",
-        desc: "Куриное филе 500 г, салат Айсберг или Романо, помидоры черри 250 г, пармезан 100 г, багет, соус Цезарь",
-        query: "Всё для салата Цезарь с курицей: куриное филе 500 г, салат Айсберг 1 шт, помидоры черри 1 уп, сыр пармезан 100 г, багет 1 шт, соус Цезарь 1 уп"
+        short: "Куриное филе, салат айсберг, помидоры черри, пармезан, батон для сухариков, соус Цезарь",
+        query: "куриное филе 400 г, салат айсберг 1 кочан, помидоры черри 250 г, сыр пармезан 100 г, батон белый 1 шт, соус Цезарь 1 бутылка, чеснок 2 зубчика",
+        steps: [
+          "Нарежьте батон кубиками, сбрызните маслом с чесноком и подсушите в духовке или на сковороде до золотистых сухариков.",
+          "Куриное филе посолите, поперчите и обжарьте до румяной корочки, затем нарежьте ломтиками.",
+          "Порвите листья салата руками, выложите на блюдо и полейте частью соуса Цезарь.",
+          "Сверху разложите тёплую курицу, половинки помидоров черри, сухарики, полейте оставшимся соусом и посыпьте тёртым пармезаном."
+        ]
       },
       {
-        title: "🥩 Сочные домашние котлеты с пюре",
-        desc: "Фарш домашний 800 г, картофель 1.5 кг, молоко, масло сливочное, лук, батон, яйцо",
-        query: "Всё для котлет с картофельным пюре: фарш домашний 800 г, картофель 1.5 кг, молоко 1 л, масло сливочное 1 пачка, лук репчатый 2 шт, батон 1 шт, яйца куриные 1 дес"
+        title: "🥞 Тонкие домашние блины",
+        short: "Молоко, яйца, мука пшеничная, сахар, растительное и сливочное масло",
+        query: "молоко 500 мл, яйца куриные 3 шт, мука пшеничная 200 г, сахар 2 ст.л., масло растительное 3 ст.л., масло сливочное 50 г, соль",
+        steps: [
+          "Взбейте яйца с сахаром и щепоткой соли до лёгкой пены.",
+          "Влейте половину тёплого молока, постепенно вмешайте просеянную муку, чтобы не было комочков.",
+          "Долейте оставшееся молоко и растительное масло, перемешайте до однородности и дайте тесту постоять 15 минут.",
+          "Выпекайте тонкие блины на хорошо разогретой сковороде по 30–40 секунд с каждой стороны, смазывая готовые блины сливочным маслом."
+        ]
       },
       {
-        title: "🥞 Тонкие блинчики на молоке",
-        desc: "Молоко 1 л, мука 500 г, яйца 3 шт, масло растительное, масло сливочное, сахар, сметана или сгущёнка",
-        query: "Всё для блинов: молоко 1 л, мука пшеничная 1 кг, яйца куриные 1 дес, масло сливочное 1 пачка, сметана 1 уп, сгущённое молоко 1 банка"
+        title: "🧀 Сырники на завтрак",
+        short: "Творог 5–9%, яйцо, мука или манка, сахар, ванилин, сметана",
+        query: "творог 500 г, яйцо куриное 1 шт, мука пшеничная 4 ст.л., сахар 2 ст.л., ванилин 1 пакетик, сметана 200 г",
+        steps: [
+          "Разомните творог вилкой или протрите через сито, добавьте яйцо, сахар, ванилин и щепотку соли.",
+          "Всыпьте 2 столовые ложки муки и тщательно перемешайте творожную массу.",
+          "Сформируйте шарики, обваляйте их в оставшейся муке и слегка приплюсните ножом для ровной формы.",
+          "Обжаривайте на среднем огне с двух сторон до золотистой корочки по 3–4 минуты под крышкой."
+        ]
       }
     ];
 
@@ -153,55 +210,59 @@
 
     function openRecipes() {
       const box = document.getElementById('recipesList');
-      box.innerHTML = BEST_RECIPES.map((r, idx) => `
+      box.innerHTML = RECIPES.map((r, idx) => `
         <div class="recipe-card">
-          <div class="recipe-title">${r.title}</div>
-          <div class="recipe-desc">${r.desc}</div>
-          <button class="recipe-add" id="recBtn_${idx}" onclick="addPresetRecipe(${idx})">+ Добавить продукты в список</button>
+          <div class="recipe-name">${r.title}</div>
+          <div class="recipe-desc">${r.short}</div>
+          <div class="recipe-actions">
+            <button class="btn-read" onclick="openDetail(${idx})">📖 Рецепт</button>
+            <button class="btn-add-ing" onclick="addRecipeIngredients(${idx})">+ Продукты</button>
+          </div>
         </div>
       `).join('');
-      document.getElementById('recipeModal').classList.add('open');
-      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+      document.getElementById('recipesModal').classList.add('open');
     }
 
     function closeRecipes() {
-      document.getElementById('recipeModal').classList.remove('open');
+      document.getElementById('recipesModal').classList.remove('open');
     }
 
-    async function addPresetRecipe(idx) {
-      const btn = document.getElementById('recBtn_' + idx);
-      const recipe = BEST_RECIPES[idx];
-      if (!recipe) return;
+    function openDetail(idx) {
+      const r = RECIPES[idx];
+      if (!r) return;
+      document.getElementById('detailTitle').textContent = r.title;
+      document.getElementById('detailIng').innerHTML = `<b>Ингредиенты:</b> ${r.query}`;
+      document.getElementById('detailSteps').innerHTML = r.steps.map(s => `<li>${s}</li>`).join('');
+      document.getElementById('detailAddBtn').onclick = () => {
+        closeDetail();
+        addRecipeIngredients(idx);
+      };
+      document.getElementById('detailModal').classList.add('open');
+    }
 
-      btn.disabled = true;
-      btn.textContent = '⏳ Добавляем по отделам...';
-      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+    function closeDetail() {
+      document.getElementById('detailModal').classList.remove('open');
+    }
 
-      try {
-        await fetch(`${N8N_URL}/webhook/action`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'add', item: recipe.query })
-        });
-        await loadList();
-        btn.textContent = '✅ Добавлено в список!';
-        setTimeout(() => {
-          closeRecipes();
-        }, 700);
-      } catch (e) {
-        btn.disabled = false;
-        btn.textContent = '+ Добавить продукты в список';
-      }
+    async function addRecipeIngredients(idx) {
+      const r = RECIPES[idx];
+      if (!r) return;
+      closeRecipes();
+      await sendToAi(r.query);
     }
 
     async function addCustomRecipe(e) {
       e.preventDefault();
       const input = document.getElementById('customDish');
-      const btn = document.getElementById('customDishBtn');
-      const dish = input.value.trim();
-      if (!dish) return;
-
+      const raw = input.value.trim();
+      if (!raw) return;
       input.value = '';
+      closeRecipes();
+      await sendToAi('все ингредиенты для блюда: ' + raw);
+    }
+
+    async function sendToAi(textQuery) {
+      const btn = document.getElementById('addBtn');
       btn.disabled = true;
       btn.textContent = '⏳';
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
@@ -210,10 +271,9 @@
         await fetch(`${N8N_URL}/webhook/action`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'add', item: 'Все необходимые продукты для блюда: ' + dish })
+          body: JSON.stringify({ action: 'add', item: textQuery })
         });
         await loadList();
-        closeRecipes();
       } finally {
         btn.disabled = false;
         btn.textContent = '+';
@@ -240,26 +300,10 @@
     async function addItem(e) {
       e.preventDefault();
       const input = document.getElementById('newItem');
-      const btn = document.getElementById('addBtn');
       const raw = input.value.trim();
       if (!raw) return;
-
       input.value = '';
-      btn.disabled = true;
-      btn.textContent = '⏳';
-      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
-
-      try {
-        await fetch(`${N8N_URL}/webhook/action`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'add', item: raw })
-        });
-        await loadList();
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '+';
-      }
+      await sendToAi(raw);
     }
 
     async function editItem(e, id) {
@@ -290,8 +334,7 @@
       });
     }
 
-    async function toggleItem(e, id) {
-      e.stopPropagation();
+    async function toggleItem(id) {
       const item = items.find(i => String(i.id) === String(id));
       if (!item) return;
       const newDone = String(item.done).toUpperCase() === 'TRUE' ? 'FALSE' : 'TRUE';
@@ -355,24 +398,21 @@
 
     function initSwipes() {
       document.querySelectorAll('.item').forEach(el => {
-        let startX = 0, startY = 0, currentX = 0, isDragging = false;
+        let startX = 0, currentX = 0, isDragging = false;
         const id = el.dataset.id;
 
         el.addEventListener('touchstart', e => {
-          if (e.target.closest('.edit-btn') || e.target.closest('.check-zone')) return;
+          if (e.target.closest('.edit-btn')) return;
           startX = e.touches.item(0).clientX;
-          startY = e.touches.item(0).clientY;
           isDragging = true;
           el.classList.add('swiping');
         }, { passive: true });
 
         el.addEventListener('touchmove', e => {
           if (!isDragging) return;
-          const diffX = e.touches.item(0).clientX - startX;
-          const diffY = e.touches.item(0).clientY - startY;
-          if (Math.abs(diffY) > Math.abs(diffX)) return;
-          if (diffX < 0) {
-            currentX = Math.max(diffX, -160);
+          const diff = e.touches.item(0).clientX - startX;
+          if (diff < -10) {
+            currentX = Math.max(diff, -160);
             el.style.transform = `translateX(${currentX}px)`;
           }
         }, { passive: true });
@@ -397,7 +437,7 @@
     function render() {
       const visible = items.filter(i => i.item && !hiddenIds.includes(String(i.id)));
       if (!visible.length) {
-        document.getElementById('app').innerHTML = '<div class="empty">Список пуст! 🎉<br><br>Добавьте товар сверху, выберите рецепт 🍲 или напишите боту в чат.</div>';
+        document.getElementById('app').innerHTML = '<div class="empty">Список пуст! 🎉<br><br>Добавьте товар сверху, выберите рецепт или напишите боту.</div>';
         return;
       }
       const groups = {};
@@ -416,7 +456,7 @@
             <div class="swipe-wrap">
               <div class="delete-bg" onclick="deleteItem('${i.id}')">Удалить</div>
               <div class="item ${isDone ? 'done' : ''}" data-id="${i.id}">
-                <div class="check-zone" onclick="toggleItem(event, '${i.id}')">
+                <div class="check-zone" onclick="toggleItem('${i.id}')">
                   <div class="check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
                 </div>
                 <div class="info">
