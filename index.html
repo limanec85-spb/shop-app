@@ -34,16 +34,19 @@
     
     .item { position: relative; z-index: 2; background: var(--card); display: flex; align-items: center; padding: 14px 16px; cursor: pointer; transition: transform 0.2s ease, opacity 0.2s; touch-action: pan-y; user-select: none; }
     .item.swiping { transition: none; }
-    .item.done .name { text-decoration: line-through; opacity: 0.45; }
-    .item.done .qty { opacity: 0.45; }
-    .item.done .check { opacity: 0.45; }
+    .item.done .name, .item.done .qty, .item.done .check { opacity: 0.45; }
+    .item.done .name { text-decoration: line-through; }
     .check { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--btn); margin-right: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .item.done .check { background: var(--btn); }
     .check svg { width: 15px; height: 15px; stroke: var(--btn-text); stroke-width: 3; fill: none; display: none; }
     .item.done .check svg { display: block; }
-    .info { flex: 1; }
+    .info { flex: 1; padding-right: 8px; }
     .name { font-size: 16px; font-weight: 500; }
     .qty { font-size: 13px; color: var(--hint); margin-top: 2px; }
+    
+    .edit-btn { background: transparent; border: none; color: var(--hint); font-size: 18px; padding: 6px 10px; cursor: pointer; border-radius: 8px; }
+    .edit-btn:active { background: rgba(128,128,128,0.15); }
+
     .empty { text-align: center; color: var(--hint); margin-top: 50px; font-size: 16px; }
     .footer-bar { position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 16px; background: var(--bg); border-top: 1px solid rgba(128,128,128,0.15); display: flex; gap: 10px; z-index: 10; }
     .clear-btn { flex: 2; padding: 13px 10px; border: none; border-radius: 12px; background: var(--btn); color: var(--btn-text); font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -68,7 +71,7 @@
   </div>
 
   <script>
-    const N8N_URL = "https://inc-build-nowhere-political.trycloudflare.com";
+    const N8N_URL = "https://establish-publisher-nevertheless-malpractice.trycloudflare.com";
 
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
@@ -119,6 +122,34 @@
       }
     }
 
+    async function editItem(e, id) {
+      e.stopPropagation();
+      const item = items.find(i => String(i.id) === String(id));
+      if (!item) return;
+
+      const newName = prompt('Название товара:', item.item);
+      if (newName === null || !newName.trim()) return;
+
+      const newQty = prompt('Количество:', item.quantity || '1 шт.');
+      if (newQty === null) return;
+
+      item.item = newName.trim();
+      item.quantity = newQty.trim() || '1 шт.';
+      localStorage.setItem('shop_items', JSON.stringify(items));
+      render();
+
+      await fetch(`${N8N_URL}/webhook/action`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: item.id,
+          done: item.done,
+          item: item.item,
+          quantity: item.quantity
+        })
+      });
+    }
+
     async function toggleItem(id) {
       const item = items.find(i => String(i.id) === String(id));
       if (!item) return;
@@ -131,7 +162,12 @@
       await fetch(`${N8N_URL}/webhook/action`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: item.id, done: newDone })
+        body: JSON.stringify({
+          id: item.id,
+          done: newDone,
+          item: item.item,
+          quantity: item.quantity
+        })
       });
     }
 
@@ -182,6 +218,7 @@
         const id = el.dataset.id;
 
         el.addEventListener('touchstart', e => {
+          if (e.target.closest('.edit-btn')) return;
           startX = e.touches[0].clientX;
           isDragging = true;
           moved = false;
@@ -215,6 +252,7 @@
         });
 
         el.addEventListener('click', e => {
+          if (e.target.closest('.edit-btn')) return;
           if (!('ontouchstart' in window)) toggleItem(id);
         });
       });
@@ -247,6 +285,7 @@
                   <div class="name">${i.item}</div>
                   <div class="qty">${i.quantity || ''}</div>
                 </div>
+                <button class="edit-btn" onclick="editItem(event, '${i.id}')">✎</button>
               </div>
             </div>`;
         });
