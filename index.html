@@ -3,20 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Список покупок</title>
+    <title>Семейный список покупок</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         :root {
             --bg-color: #18181b;
-            --secondary-bg: #27272a;
+            --card-bg: #27272a;
             --text-color: #f4f4f5;
             --hint-color: #a1a1aa;
-            --button-color: #3b82f6;
-            --button-text: #ffffff;
+            --accent-color: #3b82f6;
             --danger-color: #ef4444;
             --success-color: #10b981;
-            --base-font-size: 16px;
+            --base-font: 16px;
         }
 
         * {
@@ -30,9 +29,9 @@
         body {
             background-color: var(--bg-color);
             color: var(--text-color);
-            font-size: var(--base-font-size);
+            font-size: var(--base-font);
             padding: 14px;
-            padding-bottom: 110px;
+            padding-bottom: 100px;
             min-height: 100vh;
             transition: background-color 0.2s, color 0.2s;
         }
@@ -41,32 +40,31 @@
         .toast {
             position: fixed;
             top: 14px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-130%);
-            background: #10b981;
+            left: 14px;
+            right: 14px;
+            background: var(--success-color);
             color: #ffffff;
-            padding: 12px 18px;
+            padding: 12px 16px;
             border-radius: 14px;
             font-size: 14px;
             font-weight: 600;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
             z-index: 9999;
-            max-width: 92%;
-            text-align: center;
             opacity: 0;
             visibility: hidden;
-            pointer-events: none;
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s, visibility 0.25s;
-        }
-
-        .toast.error {
-            background: #ef4444;
+            transform: translateY(-20px);
+            transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
+            text-align: center;
         }
 
         .toast.show {
-            transform: translateX(-50%) translateY(0);
             opacity: 1;
             visibility: visible;
+            transform: translateY(0);
+        }
+
+        .toast.error {
+            background: var(--danger-color);
         }
 
         /* Шапка */
@@ -83,16 +81,17 @@
             gap: 8px;
         }
 
-        .header h1 {
-            font-size: 21px;
-            font-weight: 700;
-        }
-
-        .sync-dot {
-            width: 8px;
-            height: 8px;
+        .status-dot {
+            width: 9px;
+            height: 9px;
             border-radius: 50%;
             background: var(--success-color);
+            display: inline-block;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
         }
 
         .header-actions {
@@ -102,7 +101,7 @@
         }
 
         .icon-btn {
-            background: var(--secondary-bg);
+            background: var(--card-bg);
             color: var(--text-color);
             border: 1px solid rgba(255, 255, 255, 0.08);
             padding: 7px 11px;
@@ -110,21 +109,16 @@
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 4px;
         }
 
         .icon-btn.danger {
             color: var(--danger-color);
-            background: rgba(239, 68, 68, 0.14);
-            border-color: transparent;
         }
 
         /* Вкладки магазинов */
         .stores-bar {
             display: flex;
-            gap: 6px;
+            gap: 8px;
             overflow-x: auto;
             padding-bottom: 8px;
             margin-bottom: 10px;
@@ -139,41 +133,39 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            padding: 7px 12px;
-            background: var(--secondary-bg);
+            background: var(--card-bg);
             color: var(--hint-color);
+            padding: 7px 12px;
             border-radius: 20px;
             font-size: 13px;
             font-weight: 600;
             white-space: nowrap;
             cursor: pointer;
             border: 1px solid rgba(255, 255, 255, 0.06);
-            flex-shrink: 0;
         }
 
         .store-chip.active {
-            background: var(--button-color);
-            color: var(--button-text);
-            border-color: transparent;
+            background: var(--accent-color);
+            color: #ffffff;
+            border-color: var(--accent-color);
         }
 
         .store-del {
             font-size: 11px;
             opacity: 0.75;
-            padding: 0 2px;
+            padding-left: 2px;
         }
 
-        .store-add {
-            padding: 7px 12px;
+        .add-store-chip {
             background: transparent;
-            color: var(--button-color);
-            border: 1px dashed var(--button-color);
+            color: var(--accent-color);
+            border: 1px dashed var(--accent-color);
+            padding: 7px 12px;
             border-radius: 20px;
             font-size: 13px;
             font-weight: 600;
             white-space: nowrap;
             cursor: pointer;
-            flex-shrink: 0;
         }
 
         /* Фильтры статуса */
@@ -187,7 +179,7 @@
             flex: 1;
             padding: 8px;
             text-align: center;
-            background: var(--secondary-bg);
+            background: var(--card-bg);
             color: var(--hint-color);
             border-radius: 10px;
             font-size: 13px;
@@ -196,11 +188,11 @@
         }
 
         .tab.active {
-            background: var(--button-color);
-            color: var(--button-text);
+            background: var(--accent-color);
+            color: #ffffff;
         }
 
-        /* Форма умного ввода */
+        /* Умный ввод */
         .add-form {
             display: flex;
             gap: 8px;
@@ -209,10 +201,10 @@
 
         .add-input {
             flex: 1;
-            background: var(--secondary-bg);
+            background: var(--card-bg);
             border: 1px solid rgba(255, 255, 255, 0.1);
             color: var(--text-color);
-            padding: 12px 14px;
+            padding: 11px 13px;
             border-radius: 12px;
             font-size: 15px;
             outline: none;
@@ -223,12 +215,13 @@
         }
 
         .action-btn {
-            background: var(--button-color);
-            color: var(--button-text);
+            background: var(--accent-color);
+            color: #ffffff;
             border: none;
-            width: 46px;
+            width: 44px;
             border-radius: 12px;
-            font-size: 19px;
+            font-size: 18px;
+            font-weight: 700;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -237,39 +230,39 @@
         }
 
         .action-btn.mic {
-            background: var(--secondary-bg);
+            background: var(--card-bg);
             color: var(--text-color);
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .action-btn.mic.recording {
             background: var(--danger-color);
-            color: #fff;
-            animation: pulse 1.2s infinite;
+            color: #ffffff;
+            animation: pulse 1s infinite;
         }
 
         @keyframes pulse {
             0% { transform: scale(1); }
-            50% { transform: scale(1.07); }
+            50% { transform: scale(1.06); }
             100% { transform: scale(1); }
         }
 
-        /* Группы по отделам */
+        /* Отделы и карточки */
         .dept-group {
-            margin-bottom: 16px;
+            margin-bottom: 18px;
         }
 
         .dept-title {
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.6px;
+            letter-spacing: 0.5px;
             color: var(--hint-color);
             margin-bottom: 8px;
             padding-left: 4px;
         }
 
-        .list {
+        .dept-items {
             display: flex;
             flex-direction: column;
             gap: 8px;
@@ -279,24 +272,24 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: var(--secondary-bg);
+            background: var(--card-bg);
             padding: 12px 14px;
-            border-radius: 14px;
-            user-select: none;
+            border-radius: 13px;
+            gap: 10px;
         }
 
         .item-left {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 11px;
             flex: 1;
             cursor: pointer;
             min-width: 0;
         }
 
         .checkbox {
-            width: 23px;
-            height: 23px;
+            width: 22px;
+            height: 22px;
             border-radius: 7px;
             border: 2px solid var(--hint-color);
             display: flex;
@@ -322,14 +315,14 @@
             display: block;
         }
 
-        .item-info {
+        .item-main {
             display: flex;
             flex-direction: column;
             gap: 2px;
             min-width: 0;
         }
 
-        .item-top-row {
+        .item-name-row {
             display: flex;
             align-items: center;
             gap: 8px;
@@ -348,33 +341,38 @@
         }
 
         .item-qty {
-            font-size: 12px;
-            font-weight: 600;
+            background: rgba(59, 130, 246, 0.18);
+            color: var(--accent-color);
             padding: 2px 7px;
             border-radius: 6px;
-            background: rgba(59, 130, 246, 0.18);
-            color: #60a5fa;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
         }
 
-        .item-store-tag {
+        .item-store-badge {
             font-size: 11px;
             color: var(--hint-color);
         }
 
-        .item-actions {
+        .item-controls {
             display: flex;
             align-items: center;
             gap: 4px;
             flex-shrink: 0;
         }
 
-        .item-btn {
+        .ctrl-btn {
             background: none;
             border: none;
             color: var(--hint-color);
             font-size: 16px;
-            padding: 6px;
+            padding: 5px 7px;
             cursor: pointer;
+        }
+
+        .ctrl-btn:hover {
+            color: var(--text-color);
         }
 
         .empty-state {
@@ -393,7 +391,7 @@
             align-items: center;
             justify-content: center;
             padding: 16px;
-            z-index: 1000;
+            z-index: 9000;
         }
 
         .modal-backdrop.open {
@@ -401,49 +399,46 @@
         }
 
         .modal {
-            background: var(--secondary-bg);
+            background: var(--card-bg);
             color: var(--text-color);
             width: 100%;
             max-width: 380px;
             border-radius: 18px;
             padding: 18px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
-        .modal h2 {
-            font-size: 18px;
-            margin-bottom: 14px;
+        .modal h3 {
+            font-size: 17px;
+            font-weight: 700;
         }
 
-        .field {
-            margin-bottom: 12px;
-        }
-
-        .field label {
-            display: block;
+        .modal label {
             font-size: 12px;
             color: var(--hint-color);
-            margin-bottom: 5px;
+            margin-bottom: -6px;
         }
 
-        .field input, .field select {
-            width: 100%;
+        .modal input, .modal select {
             background: var(--bg-color);
             color: var(--text-color);
             border: 1px solid rgba(255, 255, 255, 0.12);
             padding: 10px 12px;
             border-radius: 10px;
             font-size: 15px;
-            outline: none;
+            width: 100%;
         }
 
         .modal-btns {
             display: flex;
             gap: 8px;
-            margin-top: 16px;
+            margin-top: 6px;
         }
 
-        .btn-full {
+        .modal-btn {
             flex: 1;
             padding: 11px;
             border-radius: 10px;
@@ -453,25 +448,24 @@
             cursor: pointer;
         }
 
-        .btn-primary {
-            background: var(--button-color);
-            color: var(--button-text);
+        .modal-btn.primary {
+            background: var(--accent-color);
+            color: #ffffff;
         }
 
-        .btn-secondary {
-            background: rgba(255, 255, 255, 0.1);
+        .modal-btn.secondary {
+            background: rgba(255, 255, 255, 0.08);
             color: var(--text-color);
         }
 
-        .btn-danger {
+        .modal-btn.danger {
             background: var(--danger-color);
-            color: #fff;
+            color: #ffffff;
         }
 
         .theme-presets {
             display: flex;
             gap: 8px;
-            margin-bottom: 12px;
         }
 
         .preset-btn {
@@ -488,15 +482,12 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
-            font-size: 14px;
         }
 
         .color-row input[type="color"] {
-            width: 44px;
-            height: 30px;
-            border: none;
-            background: none;
+            width: 50px;
+            height: 32px;
+            padding: 2px;
             cursor: pointer;
         }
     </style>
@@ -507,7 +498,7 @@
 
     <div class="header">
         <div class="header-left">
-            <span class="sync-dot" title="Синхронизация активна"></span>
+            <span class="status-dot"></span>
             <h1>Покупки</h1>
         </div>
         <div class="header-actions">
@@ -525,48 +516,39 @@
     </div>
 
     <form class="add-form" onsubmit="handleSmartAdd(event)">
-        <input type="text" id="itemInput" class="add-input" placeholder="Молоко 2л, всё для оливье..." autocomplete="off">
-        <button type="button" class="action-btn mic" id="micBtn" onclick="toggleVoiceInput()" title="Голосовой ввод">🎤</button>
-        <button type="submit" class="action-btn" id="sendBtn">↑</button>
+        <input type="text" id="itemInput" class="add-input" placeholder="Молоко 2л или «всё для оливье»..." autocomplete="off">
+        <button type="button" id="micBtn" class="action-btn mic" onclick="toggleVoice()">🎤</button>
+        <button type="submit" id="sendBtn" class="action-btn">↑</button>
     </form>
 
-    <div id="shoppingContainer">
+    <div id="shoppingList">
         <div class="empty-state">Загрузка списка...</div>
     </div>
 
     <!-- Модалка редактирования товара -->
     <div class="modal-backdrop" id="editModal">
         <div class="modal">
-            <h2>Редактировать товар</h2>
-            <input type="hidden" id="editId">
-            <div class="field">
-                <label>Название</label>
-                <input type="text" id="editName">
-            </div>
-            <div class="field">
-                <label>Количество (например: 2 л, 500 г, 3 шт)</label>
-                <input type="text" id="editQty">
-            </div>
-            <div class="field">
-                <label>Отдел</label>
-                <select id="editCategory">
-                    <option value="Молочное">Молочное</option>
-                    <option value="Овощи и фрукты">Овощи и фрукты</option>
-                    <option value="Мясо и рыба">Мясо и рыба</option>
-                    <option value="Продукты">Продукты</option>
-                    <option value="Напитки">Напитки</option>
-                    <option value="Бытовая химия">Бытовая химия</option>
-                    <option value="Аптека">Аптека</option>
-                    <option value="Прочее">Прочее</option>
-                </select>
-            </div>
-            <div class="field">
-                <label>Магазин</label>
-                <select id="editStore"></select>
-            </div>
+            <h3>Редактировать товар</h3>
+            <label>Название</label>
+            <input type="text" id="editName">
+            <label>Количество</label>
+            <input type="text" id="editQty" placeholder="Например: 2 л, 500 г, 1 шт">
+            <label>Отдел</label>
+            <select id="editCategory">
+                <option value="Молочное">Молочное</option>
+                <option value="Овощи и фрукты">Овощи и фрукты</option>
+                <option value="Мясо и рыба">Мясо и рыба</option>
+                <option value="Продукты">Продукты</option>
+                <option value="Напитки">Напитки</option>
+                <option value="Бытовая химия">Бытовая химия</option>
+                <option value="Аптека">Аптека</option>
+                <option value="Прочее">Прочее</option>
+            </select>
+            <label>Магазин</label>
+            <select id="editStore"></select>
             <div class="modal-btns">
-                <button class="btn-full btn-secondary" onclick="closeModal('editModal')">Отмена</button>
-                <button class="btn-full btn-primary" onclick="saveEdit()">Сохранить</button>
+                <button class="modal-btn secondary" onclick="closeModal('editModal')">Отмена</button>
+                <button class="modal-btn primary" onclick="saveEdit()">Сохранить</button>
             </div>
         </div>
     </div>
@@ -574,22 +556,19 @@
     <!-- Модалка очистки -->
     <div class="modal-backdrop" id="clearModal">
         <div class="modal">
-            <h2>Очистить список</h2>
-            <p style="font-size: 14px; color: var(--hint-color); margin-bottom: 14px;">
-                Выберите действие для вкладки «<span id="clearStoreName">Все</span>»:
-            </p>
-            <div style="display: flex; flex-direction: column; gap: 8px;">
-                <button class="btn-full btn-secondary" onclick="clearBoughtOnly()">Удалить только купленные</button>
-                <button class="btn-full btn-danger" onclick="clearAllItems()">Очистить весь список полностью</button>
-                <button class="btn-full btn-secondary" onclick="closeModal('clearModal')" style="margin-top: 6px;">Отмена</button>
-            </div>
+            <h3>Очистить список</h3>
+            <p style="font-size:14px; color:var(--hint-color);">Выберите действие для текущей вкладки (<span id="clearScopeLabel">Все</span>):</p>
+            <button class="modal-btn secondary" onclick="clearBoughtOnly()">Удалить только купленные</button>
+            <button class="modal-btn danger" onclick="clearAllItems()">Очистить весь список полностью</button>
+            <button class="modal-btn secondary" onclick="closeModal('clearModal')">Отмена</button>
         </div>
     </div>
 
-    <!-- Модалка настроек -->
+    <!-- Модалка настроек темы -->
     <div class="modal-backdrop" id="settingsModal">
         <div class="modal">
-            <h2>Настройки оформления</h2>
+            <h3>Настройки оформления</h3>
+            <label>Готовые темы</label>
             <div class="theme-presets">
                 <button class="preset-btn" style="background:#18181b;color:#fff;" onclick="applyPreset('#18181b','#27272a','#f4f4f5')">Тёмная</button>
                 <button class="preset-btn" style="background:#f4f4f5;color:#18181b;" onclick="applyPreset('#f4f4f5','#ffffff','#18181b')">Светлая</button>
@@ -607,51 +586,50 @@
                 <span>Цвет текста</span>
                 <input type="color" id="cfgText" onchange="saveCustomTheme()">
             </div>
-            <div class="field" style="margin-top: 10px;">
-                <label>Размер шрифта</label>
-                <select id="cfgFont" onchange="saveCustomTheme()">
-                    <option value="14px">Мелкий</option>
-                    <option value="16px">Обычный</option>
-                    <option value="18px">Крупный</option>
-                </select>
-            </div>
+            <label>Размер текста</label>
+            <select id="cfgFont" onchange="saveCustomTheme()">
+                <option value="14px">Мелкий</option>
+                <option value="16px">Обычный</option>
+                <option value="18px">Крупный</option>
+            </select>
             <div class="modal-btns">
-                <button class="btn-full btn-primary" onclick="closeModal('settingsModal')">Готово</button>
+                <button class="modal-btn primary" onclick="closeModal('settingsModal')">Готово</button>
             </div>
         </div>
     </div>
 
     <script>
         // ==========================================
-        // ВСТАВЬТЕ ВАШ PUBLISHABLE KEY ОТ SUPABASE НИЖЕ:
+        // НАСТРОЙКИ SUPABASE:
         const SUPABASE_URL = 'https://evdqsnlgpyyipgguohhq.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_fcdphW1DiRCB4vmJuJOM0Q_g78wQTAH';
         // ==========================================
 
         const FUNCTION_URL = SUPABASE_URL + '/functions/v1/telegram-bot';
+
         const tg = window.Telegram?.WebApp;
+        let currentUser = { id: null, first_name: 'Участник' };
         if (tg) {
             tg.ready();
             tg.expand();
+            if (tg.initDataUnsafe?.user) {
+                currentUser = tg.initDataUnsafe.user;
+            }
         }
 
-        const currentUser = tg?.initDataUnsafe?.user || null;
-        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-            global: {
-                fetch: (url, options = {}) => fetch(url, { ...options, cache: 'no-store' })
-            }
-        });
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         let items = [];
-        let knownIds = new Set();
-        let initialLoaded = false;
-        let currentFilter = 'all';
+        let stores = ['Пятёрочка', 'Магнит', 'Ozon', 'Аптека'];
         let currentStore = 'Все';
-        let stores = JSON.parse(localStorage.getItem('shop_stores') || '["Все","Пятёрочка","Магнит","Ozon","Аптека"]');
+        let currentFilter = 'all';
+        let editingId = null;
+        let knownIds = new Set();
+        let isFirstLoad = true;
         let audioCtx = null;
 
-        // Разблокировка звука при первом касании экрана
-        function unlockAudio() {
+        // Разблокировка звука по первому касанию экрана
+        document.addEventListener('pointerdown', () => {
             if (!audioCtx) {
                 const AudioContext = window.AudioContext || window.webkitAudioContext;
                 if (AudioContext) audioCtx = new AudioContext();
@@ -659,50 +637,41 @@
             if (audioCtx && audioCtx.state === 'suspended') {
                 audioCtx.resume();
             }
-        }
-        document.addEventListener('touchstart', unlockAudio, { passive: true });
-        document.addEventListener('click', unlockAudio, { passive: true });
+        }, { once: false });
 
-        // Приятный двойной звуковой сигнал уведомления
         function playNotifySound() {
             try {
-                unlockAudio();
-                if (!audioCtx) return;
-                const now = audioCtx.currentTime;
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                if (!audioCtx) audioCtx = new AudioContext();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
 
+                const now = audioCtx.currentTime;
                 [587.33, 880].forEach((freq, idx) => {
                     const osc = audioCtx.createOscillator();
                     const gain = audioCtx.createGain();
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, now + idx * 0.13);
-                    gain.gain.setValueAtTime(0.001, now + idx * 0.13);
-                    gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.13 + 0.02);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.13 + 0.25);
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                    gain.gain.setValueAtTime(0.18, now + idx * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.25);
                     osc.connect(gain);
                     gain.connect(audioCtx.destination);
-                    osc.start(now + idx * 0.13);
-                    osc.stop(now + idx * 0.13 + 0.26);
+                    osc.start(now + idx * 0.12);
+                    osc.stop(now + idx * 0.12 + 0.25);
                 });
             } catch (e) {}
         }
 
-        function haptic(type = 'light') {
-            try {
-                if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred(type);
-            } catch (e) {}
-        }
-
-        let toastTimer = null;
         function showToast(msg, isError = false, withSound = false) {
             const el = document.getElementById('toast');
             el.textContent = msg;
-            el.className = 'toast' + (isError ? ' error' : '') + ' show';
-            if (withSound && !isError) {
+            el.className = 'toast show' + (isError ? ' error' : '');
+            if (withSound) {
                 playNotifySound();
-                haptic('medium');
+                try { tg?.HapticFeedback?.notificationOccurred(isError ? 'error' : 'success'); } catch (e) {}
             }
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
                 el.classList.remove('show');
             }, 3200);
         }
@@ -711,77 +680,107 @@
         function loadTheme() {
             const saved = JSON.parse(localStorage.getItem('shop_theme') || 'null');
             if (saved) {
-                applyThemeVars(saved.bg, saved.card, saved.text, saved.font);
+                document.documentElement.style.setProperty('--bg-color', saved.bg);
+                document.documentElement.style.setProperty('--card-bg', saved.card);
+                document.documentElement.style.setProperty('--text-color', saved.text);
+                document.documentElement.style.setProperty('--base-font', saved.font || '16px');
             }
         }
 
-        function applyThemeVars(bg, card, text, font = '16px') {
-            document.documentElement.style.setProperty('--bg-color', bg);
-            document.documentElement.style.setProperty('--secondary-bg', card);
-            document.documentElement.style.setProperty('--text-color', text);
-            document.documentElement.style.setProperty('--base-font-size', font);
-            document.getElementById('cfgBg').value = bg;
-            document.getElementById('cfgCard').value = card;
-            document.getElementById('cfgText').value = text;
-            document.getElementById('cfgFont').value = font;
+        function openSettingsModal() {
+            const st = getComputedStyle(document.documentElement);
+            document.getElementById('cfgBg').value = rgbToHex(st.getPropertyValue('--bg-color').trim());
+            document.getElementById('cfgCard').value = rgbToHex(st.getPropertyValue('--card-bg').trim());
+            document.getElementById('cfgText').value = rgbToHex(st.getPropertyValue('--text-color').trim());
+            document.getElementById('cfgFont').value = st.getPropertyValue('--base-font').trim() || '16px';
+            document.getElementById('settingsModal').classList.add('open');
         }
 
         function applyPreset(bg, card, text) {
-            const font = document.getElementById('cfgFont').value || '16px';
-            applyThemeVars(bg, card, text, font);
-            localStorage.setItem('shop_theme', JSON.stringify({ bg, card, text, font }));
+            document.getElementById('cfgBg').value = bg;
+            document.getElementById('cfgCard').value = card;
+            document.getElementById('cfgText').value = text;
+            saveCustomTheme();
         }
 
         function saveCustomTheme() {
-            const bg = document.getElementById('cfgBg').value;
-            const card = document.getElementById('cfgCard').value;
-            const text = document.getElementById('cfgText').value;
-            const font = document.getElementById('cfgFont').value;
-            applyThemeVars(bg, card, text, font);
-            localStorage.setItem('shop_theme', JSON.stringify({ bg, card, text, font }));
+            const theme = {
+                bg: document.getElementById('cfgBg').value,
+                card: document.getElementById('cfgCard').value,
+                text: document.getElementById('cfgText').value,
+                font: document.getElementById('cfgFont').value
+            };
+            localStorage.setItem('shop_theme', JSON.stringify(theme));
+            loadTheme();
         }
 
-        // Магазины
+        function rgbToHex(val) {
+            if (val.startsWith('#')) return val;
+            const m = val.match(/\d+/g);
+            if (!m) return '#18181b';
+            return '#' + m.slice(0, 3).map(x => Number(x).toString(16).padStart(2, '0')).join('');
+        }
+
+        // Общие магазины из базы Supabase
+        async function loadStores() {
+            const { data, error } = await db
+                .from('stores')
+                .select('name')
+                .order('id', { ascending: true });
+
+            if (!error && data && data.length > 0) {
+                stores = data.map(r => r.name);
+                if (currentStore !== 'Все' && !stores.includes(currentStore)) {
+                    currentStore = 'Все';
+                }
+                renderStores();
+            } else {
+                renderStores();
+            }
+        }
+
         function renderStores() {
             const bar = document.getElementById('storesBar');
-            bar.innerHTML = stores.map(st => `
-                <div class="store-chip ${currentStore === st ? 'active' : ''}" onclick="selectStore('${escapeHtml(st)}')">
+            const allChips = ['Все', ...stores];
+            bar.innerHTML = allChips.map(st => `
+                <div class="store-chip ${currentStore === st ? 'active' : ''}" onclick="selectStore('${escapeAttr(st)}')">
                     <span>${escapeHtml(st)}</span>
-                    ${st !== 'Все' ? `<span class="store-del" onclick="removeStore(event, '${escapeHtml(st)}')">✕</span>` : ''}
+                    ${st !== 'Все' ? `<span class="store-del" onclick="deleteStore(event, '${escapeAttr(st)}')">✕</span>` : ''}
                 </div>
-            `).join('') + `<button class="store-add" onclick="addStore()">+ Магазин</button>`;
+            `).join('') + `<button class="add-store-chip" onclick="addStore()">+ Магазин</button>`;
         }
 
         function selectStore(st) {
             currentStore = st;
-            haptic('light');
             renderStores();
-            renderItems();
+            render();
         }
 
-        function addStore() {
-            const name = prompt('Название нового магазина:');
-            if (!name) return;
+        async function addStore() {
+            const name = prompt('Название нового магазина (для всех участников):');
+            if (!name || !name.trim()) return;
             const clean = name.trim();
-            if (!clean || stores.includes(clean)) return;
-            stores.push(clean);
-            localStorage.setItem('shop_stores', JSON.stringify(stores));
-            currentStore = clean;
-            renderStores();
-            renderItems();
+            if (!stores.includes(clean)) {
+                stores.push(clean);
+                currentStore = clean;
+                renderStores();
+                render();
+                await db.from('stores').upsert({ name: clean }, { onConflict: 'name' });
+                showToast(`Магазин «${clean}» добавлен для всех`, false, true);
+            }
         }
 
-        function removeStore(e, st) {
+        async function deleteStore(e, st) {
             e.stopPropagation();
-            if (!confirm(`Удалить вкладку магазина «${st}»?`)) return;
+            if (!confirm(`Удалить магазин «${st}» у всех участников?`)) return;
             stores = stores.filter(s => s !== st);
-            localStorage.setItem('shop_stores', JSON.stringify(stores));
             if (currentStore === st) currentStore = 'Все';
             renderStores();
-            renderItems();
+            render();
+            await db.from('stores').delete().eq('name', st);
         }
 
-        // Загрузка товаров и обнаружение новых записей в реальном времени
+        // Загрузка товаров
         async function loadItems(silent = false) {
             const { data, error } = await db
                 .from('items')
@@ -790,32 +789,30 @@
                 .order('created_at', { ascending: false });
 
             if (!error && data) {
-                if (initialLoaded) {
-                    const newlyAdded = data.filter(d => !knownIds.has(d.id));
-                    if (newlyAdded.length > 0 && silent) {
-                        const names = newlyAdded.slice(0, 3).map(i => i.name).join(', ');
+                if (!isFirstLoad) {
+                    const newlyAdded = data.filter(i => !knownIds.has(i.id));
+                    if (newlyAdded.length > 0) {
+                        const names = newlyAdded.map(i => i.name).slice(0, 3).join(', ');
                         const extra = newlyAdded.length > 3 ? ` и ещё ${newlyAdded.length - 3}` : '';
-                        showToast(`🔔 Новое: ${names}${extra}`, false, true);
+                        showToast(`🔔 Добавлено: ${names}${extra}`, false, true);
                     }
                 }
-                knownIds = new Set(data.map(d => d.id));
-                initialLoaded = true;
+                knownIds = new Set(data.map(i => i.id));
+                isFirstLoad = false;
                 items = data;
-                renderItems();
+                render();
             } else if (!silent) {
-                document.getElementById('shoppingContainer').innerHTML =
-                    `<div class="empty-state">Ошибка базы: ${error?.message || 'проверьте ключи'}</div>`;
+                document.getElementById('shoppingList').innerHTML =
+                    '<div class="empty-state">Ошибка базы: ' + (error?.message || 'проверьте ключ SUPABASE_KEY') + '</div>';
             }
         }
 
-        // Отрисовка по отделам
-        function renderItems() {
-            const container = document.getElementById('shoppingContainer');
-
+        function render() {
+            const container = document.getElementById('shoppingList');
             const filtered = items.filter(item => {
-                if (currentFilter === 'active' && item.is_bought) return false;
-                if (currentFilter === 'bought' && !item.is_bought) return false;
                 if (currentStore !== 'Все' && (item.store || 'Общий') !== currentStore) return false;
+                if (currentFilter === 'active') return !item.is_bought;
+                if (currentFilter === 'bought') return item.is_bought;
                 return true;
             });
 
@@ -824,33 +821,35 @@
                 return;
             }
 
+            // Группировка по отделам
             const groups = {};
-            filtered.forEach(item => {
+            for (const item of filtered) {
                 const dept = item.category || 'Прочее';
                 if (!groups[dept]) groups[dept] = [];
                 groups[dept].push(item);
-            });
+            }
 
-            container.innerHTML = Object.entries(groups).map(([dept, list]) => `
+            container.innerHTML = Object.entries(groups).map(([dept, deptItems]) => `
                 <div class="dept-group">
-                    <div class="dept-title">${escapeHtml(dept)} (${list.length})</div>
-                    <div class="list">
-                        ${list.map(item => `
+                    <div class="dept-title">${escapeHtml(dept)}</div>
+                    <div class="dept-items">
+                        ${deptItems.map(item => `
                             <div class="item ${item.is_bought ? 'bought' : ''}">
                                 <div class="item-left" onclick="toggleItem(${item.id})">
                                     <div class="checkbox"></div>
-                                    <div class="item-info">
-                                        <div class="item-top-row">
+                                    <div class="item-main">
+                                        <div class="item-name-row">
                                             <span class="item-name">${escapeHtml(item.name)}</span>
                                             <span class="item-qty">${escapeHtml(item.quantity || '1 шт')}</span>
                                         </div>
                                         ${currentStore === 'Все' && item.store && item.store !== 'Общий'
-                                            ? `<span class="item-store-tag">📍 ${escapeHtml(item.store)}</span>` : ''}
+                                            ? `<span class="item-store-badge">📍 ${escapeHtml(item.store)}</span>`
+                                            : ''}
                                     </div>
                                 </div>
-                                <div class="item-actions">
-                                    <button class="item-btn" onclick="openEditModal(${item.id})" title="Редактировать">✎</button>
-                                    <button class="item-btn" onclick="deleteItem(${item.id})" title="Удалить">✕</button>
+                                <div class="item-controls">
+                                    <button class="ctrl-btn" onclick="openEditModal(${item.id})">✎</button>
+                                    <button class="ctrl-btn" onclick="deleteItem(${item.id})">✕</button>
                                 </div>
                             </div>
                         `).join('')}
@@ -859,18 +858,17 @@
             `).join('');
         }
 
-        // Умный ввод (ИИ разбор продуктов, количества, отделов и блюд)
+        // Умный ИИ-ввод
         async function handleSmartAdd(e) {
             e.preventDefault();
-            unlockAudio();
             const input = document.getElementById('itemInput');
             const sendBtn = document.getElementById('sendBtn');
             const text = input.value.trim();
             if (!text) return;
 
             input.value = '';
-            sendBtn.disabled = true;
             sendBtn.textContent = '⏳';
+            sendBtn.disabled = true;
 
             try {
                 const res = await fetch(FUNCTION_URL, {
@@ -884,14 +882,16 @@
                         source: 'miniapp',
                         text: text,
                         default_store: currentStore === 'Все' ? 'Общий' : currentStore,
-                        sender_chat_id: currentUser?.id || null,
-                        sender_name: currentUser?.first_name || 'Семья'
+                        sender_name: currentUser.first_name || 'Участник',
+                        sender_chat_id: currentUser.id || null
                     })
                 });
 
                 const result = await res.json();
-                if (result.ok && Array.isArray(result.items)) {
-                    await loadItems(false);
+                if (result.ok && result.items) {
+                    result.items.forEach(i => knownIds.add(i.id));
+                    await loadStores();
+                    await loadItems(true);
                     showToast(`✅ Добавлено позиций: ${result.items.length}`, false, true);
                 } else {
                     await fallbackDirectInsert(text);
@@ -899,39 +899,45 @@
             } catch (err) {
                 await fallbackDirectInsert(text);
             } finally {
-                sendBtn.disabled = false;
                 sendBtn.textContent = '↑';
+                sendBtn.disabled = false;
             }
         }
 
-        async function fallbackDirectInsert(text) {
-            const store = currentStore === 'Все' ? 'Общий' : currentStore;
-            const { error } = await db
+        async function fallbackDirectInsert(name) {
+            const storeVal = currentStore === 'Все' ? 'Общий' : currentStore;
+            const { data, error } = await db
                 .from('items')
-                .insert([{ name: text, quantity: '1 шт', category: 'Прочее', store, is_bought: false }]);
-            if (!error) {
-                await loadItems(false);
-                showToast(`✅ Добавлено: ${text}`, false, true);
+                .insert([{ name, quantity: '1 шт', category: 'Прочее', store: storeVal, is_bought: false }])
+                .select()
+                .single();
+
+            if (!error && data) {
+                knownIds.add(data.id);
+                await loadItems(true);
+                showToast(`✅ Добавлено: ${name}`, false, true);
             } else {
-                showToast('Ошибка сохранения: ' + error.message, true);
+                showToast('Ошибка добавления: ' + (error?.message || 'проверьте сеть'), true);
             }
         }
 
-        // Голосовой ввод через браузерный SpeechRecognition
+        // Голосовой ввод через браузерный Web Speech API
         let recognition = null;
         let isRecording = false;
-        function toggleVoiceInput() {
-            unlockAudio();
+
+        function toggleVoice() {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!SpeechRecognition) {
-                showToast('Голосовой ввод лучше работает прямо в чате с ботом 🎤', true);
+                showToast('Голосовой ввод удобнее отправить голосовым сообщением в чат бота 🎤', true);
                 return;
             }
+
             const micBtn = document.getElementById('micBtn');
             if (isRecording && recognition) {
                 recognition.stop();
                 return;
             }
+
             recognition = new SpeechRecognition();
             recognition.lang = 'ru-RU';
             recognition.interimResults = false;
@@ -939,111 +945,114 @@
             recognition.onstart = () => {
                 isRecording = true;
                 micBtn.classList.add('recording');
-                haptic('medium');
             };
+
             recognition.onresult = (event) => {
                 const transcript = event.results[0][0].transcript;
                 document.getElementById('itemInput').value = transcript;
                 handleSmartAdd(new Event('submit'));
             };
+
             recognition.onerror = () => {
-                showToast('Не удалось распознать голос', true);
+                showToast('Не удалось записать голос. Попробуйте в чате бота 🎤', true);
             };
+
             recognition.onend = () => {
                 isRecording = false;
                 micBtn.classList.remove('recording');
             };
+
             recognition.start();
         }
 
-        // Отметка куплено
         async function toggleItem(id) {
             const item = items.find(i => i.id === id);
             if (!item) return;
-            haptic('light');
-            item.is_bought = !item.is_bought;
+            try { tg?.HapticFeedback?.impactOccurred('light'); } catch (e) {}
+            const newStatus = !item.is_bought;
+            item.is_bought = newStatus;
             items.sort((a, b) => Number(a.is_bought) - Number(b.is_bought));
-            renderItems();
-
-            await db.from('items').update({ is_bought: item.is_bought }).eq('id', id);
+            render();
+            await db.from('items').update({ is_bought: newStatus }).eq('id', id);
         }
 
         async function deleteItem(id) {
-            haptic('medium');
+            try { tg?.HapticFeedback?.impactOccurred('medium'); } catch (e) {}
             items = items.filter(i => i.id !== id);
             knownIds.delete(id);
-            renderItems();
+            render();
             await db.from('items').delete().eq('id', id);
         }
 
-        // Редактирование
+        // Редактирование товара
         function openEditModal(id) {
             const item = items.find(i => i.id === id);
             if (!item) return;
-            document.getElementById('editId').value = item.id;
+            editingId = id;
             document.getElementById('editName').value = item.name;
             document.getElementById('editQty').value = item.quantity || '1 шт';
             document.getElementById('editCategory').value = item.category || 'Прочее';
 
             const storeSelect = document.getElementById('editStore');
-            const allStoreOpts = Array.from(new Set(['Общий', ...stores.filter(s => s !== 'Все')]));
-            storeSelect.innerHTML = allStoreOpts.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-            storeSelect.value = item.store || 'Общий';
+            const allOptions = ['Общий', ...stores];
+            storeSelect.innerHTML = allOptions.map(s => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join('');
+            storeSelect.value = allOptions.includes(item.store) ? item.store : 'Общий';
 
             document.getElementById('editModal').classList.add('open');
         }
 
         async function saveEdit() {
-            const id = Number(document.getElementById('editId').value);
+            if (!editingId) return;
             const name = document.getElementById('editName').value.trim();
             const quantity = document.getElementById('editQty').value.trim() || '1 шт';
             const category = document.getElementById('editCategory').value;
             const store = document.getElementById('editStore').value;
             if (!name) return;
 
-            closeModal('editModal');
-            const item = items.find(i => i.id === id);
+            const item = items.find(i => i.id === editingId);
             if (item) {
-                Object.assign(item, { name, quantity, category, store });
-                renderItems();
+                item.name = name;
+                item.quantity = quantity;
+                item.category = category;
+                item.store = store;
             }
+            closeModal('editModal');
+            render();
 
-            await db.from('items').update({ name, quantity, category, store }).eq('id', id);
+            await db.from('items').update({ name, quantity, category, store }).eq('id', editingId);
             showToast('Изменения сохранены');
         }
 
         // Очистка списка
         function openClearModal() {
-            document.getElementById('clearStoreName').textContent = currentStore;
+            document.getElementById('clearScopeLabel').textContent = currentStore;
             document.getElementById('clearModal').classList.add('open');
         }
 
         async function clearBoughtOnly() {
             closeModal('clearModal');
-            const toRemove = items.filter(i => i.is_bought && (currentStore === 'Все' || (i.store || 'Общий') === currentStore));
-            const ids = toRemove.map(i => i.id);
-            if (!ids.length) return;
+            const target = items.filter(i => i.is_bought && (currentStore === 'Все' || i.store === currentStore));
+            const ids = target.map(i => i.id);
             items = items.filter(i => !ids.includes(i.id));
             ids.forEach(id => knownIds.delete(id));
-            renderItems();
-            await db.from('items').delete().in('id', ids);
-            showToast('Купленные товары удалены');
+            render();
+            if (ids.length > 0) {
+                await db.from('items').delete().in('id', ids);
+                showToast('Купленные товары удалены');
+            }
         }
 
         async function clearAllItems() {
             closeModal('clearModal');
-            const toRemove = items.filter(i => currentStore === 'Все' || (i.store || 'Общий') === currentStore);
-            const ids = toRemove.map(i => i.id);
-            if (!ids.length) return;
+            const target = items.filter(i => currentStore === 'Все' || i.store === currentStore);
+            const ids = target.map(i => i.id);
             items = items.filter(i => !ids.includes(i.id));
             ids.forEach(id => knownIds.delete(id));
-            renderItems();
-            await db.from('items').delete().in('id', ids);
-            showToast('Список полностью очищен');
-        }
-
-        function openSettingsModal() {
-            document.getElementById('settingsModal').classList.add('open');
+            render();
+            if (ids.length > 0) {
+                await db.from('items').delete().in('id', ids);
+                showToast('Список полностью очищен');
+            }
         }
 
         function closeModal(id) {
@@ -1054,43 +1063,54 @@
             currentFilter = filter;
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             el.classList.add('active');
-            haptic('light');
-            renderItems();
+            render();
         }
 
         function escapeHtml(text) {
             const div = document.createElement('div');
-            div.textContent = String(text ?? '');
+            div.textContent = text;
             return div.innerHTML;
         }
 
-        // Автообновление при возврате в мини-приложение или разблокировке телефона
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') loadItems(true);
-        });
-        window.addEventListener('focus', () => loadItems(true));
-        if (tg) {
-            tg.onEvent('activated', () => loadItems(true));
-            tg.onEvent('viewportChanged', (e) => { if (e.isStateExpanded) loadItems(true); });
+        function escapeAttr(text) {
+            return String(text).replace(/'/g, "\'");
         }
 
-        // Мгновенная подписка Realtime + резервный опрос каждые 3 сек
-        db.channel('items-live')
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, () => {
-                loadItems(true);
-            })
+        // Realtime подписка на товары и магазины
+        db.channel('family-sync')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, () => loadItems(true))
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'stores' }, () => loadStores())
             .subscribe();
 
+        // Фоновая синхронизация каждые 3 секунды и при возврате в приложение
         setInterval(() => {
-            if (document.visibilityState === 'visible') {
+            if (!document.hidden) {
                 loadItems(true);
+                loadStores();
             }
         }, 3000);
 
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                loadItems(true);
+                loadStores();
+            }
+        });
+        window.addEventListener('focus', () => {
+            loadItems(true);
+            loadStores();
+        });
+        if (tg) {
+            tg.onEvent('activated', () => {
+                loadItems(true);
+                loadStores();
+            });
+        }
+
         // Запуск
         loadTheme();
-        renderStores();
-        loadItems(false);
+        loadStores();
+        loadItems();
     </script>
 </body>
 </html>
