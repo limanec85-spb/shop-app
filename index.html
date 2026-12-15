@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Список покупок</title>
-    <script src="https://telegram.org"></script>
-    <script src="https://jsdelivr.net"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         :root {
             --bg-color: var(--tg-theme-bg-color, #18181b);
@@ -62,7 +62,6 @@
             display: block;
         }
 
-        /* Фильтры */
         .tabs {
             display: flex;
             gap: 8px;
@@ -87,7 +86,6 @@
             color: var(--button-text);
         }
 
-        /* Форма добавления */
         .add-form {
             display: flex;
             gap: 8px;
@@ -123,7 +121,6 @@
             justify-content: center;
         }
 
-        /* Список товаров */
         .list {
             display: flex;
             flex-direction: column;
@@ -279,7 +276,6 @@
             } catch (e) {}
         }
 
-        // Загрузка списка
         async function loadItems() {
             const { data, error } = await db
                 .from('items')
@@ -292,11 +288,10 @@
                 render();
             } else {
                 document.getElementById('shoppingList').innerHTML = 
-                    '<div class="empty-state">Ошибка подключения к базе. Проверьте ключи.</div>';
+                    '<div class="empty-state">Ошибка базы: ' + (error?.message || 'проверьте ключи') + '</div>';
             }
         }
 
-        // Отрисовка списка
         function render() {
             const listEl = document.getElementById('shoppingList');
             const clearBtn = document.getElementById('clearBoughtBtn');
@@ -329,7 +324,6 @@
             `).join('');
         }
 
-        // Добавление товара
         async function addItem(e) {
             e.preventDefault();
             const input = document.getElementById('itemInput');
@@ -356,7 +350,6 @@
             }
         }
 
-        // Переключение статуса (Куплено / Не куплено)
         async function toggleItem(id) {
             const item = items.find(i => i.id === id);
             if (!item) return;
@@ -365,7 +358,6 @@
             const newStatus = !item.is_bought;
             item.is_bought = newStatus;
 
-            // Сортируем: некупленные сверху, купленные вниз
             items.sort((a, b) => Number(a.is_bought) - Number(b.is_bought));
             render();
 
@@ -375,7 +367,6 @@
                 .eq('id', id);
         }
 
-        // Удаление одного товара
         async function deleteItem(id) {
             haptic('medium');
             items = items.filter(i => i.id !== id);
@@ -387,7 +378,6 @@
                 .eq('id', id);
         }
 
-        // Очистить все купленные
         async function clearBought() {
             haptic('heavy');
             const boughtIds = items.filter(i => i.is_bought).map(i => i.id);
@@ -402,7 +392,6 @@
             }
         }
 
-        // Переключение вкладок
         function setFilter(filter, el) {
             currentFilter = filter;
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -417,14 +406,12 @@
             return div.innerHTML;
         }
 
-        // Подписка на мгновенные обновления в реальном времени
         db.channel('items-changes')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, () => {
                 loadItems();
             })
             .subscribe();
 
-        // Первый запуск
         loadItems();
     </script>
 </body>
