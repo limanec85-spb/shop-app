@@ -254,7 +254,7 @@
     <script>
         // ==========================================
         // ВСТАВЬТЕ ВАШИ КЛЮЧИ ОТ SUPABASE НИЖЕ:
-        const SUPABASE_URL = 'https://evdqsnlgpyyipgguohhq.supabase.co/rest/v1/';
+        const SUPABASE_URL = 'https://evdqsnlgpyyipgguohhq.supabase.co/';
         const SUPABASE_KEY = 'sb_publishable_fcdphW1DiRCB4vmJuJOM0Q_g78wQTAH';
         // ==========================================
 
@@ -264,7 +264,17 @@
             tg.expand();
         }
 
-        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        let db = null;
+        try {
+            if (!window.supabase) {
+                throw new Error('Библиотека Supabase не загрузилась. Проверьте интернет или VPN.');
+            }
+            db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        } catch (err) {
+            document.getElementById('shoppingList').innerHTML = 
+                '<div class="empty-state" style="color:#ef4444;">Ошибка: ' + err.message + '</div>';
+        }
+
         let items = [];
         let currentFilter = 'all';
 
@@ -277,6 +287,7 @@
         }
 
         async function loadItems() {
+            if (!db) return;
             const { data, error } = await db
                 .from('items')
                 .select('*')
@@ -288,7 +299,7 @@
                 render();
             } else {
                 document.getElementById('shoppingList').innerHTML = 
-                    '<div class="empty-state">Ошибка базы: ' + (error?.message || 'проверьте ключи') + '</div>';
+                    '<div class="empty-state" style="color:#ef4444;">Ошибка базы: ' + (error?.message || 'проверьте ключи') + '</div>';
             }
         }
 
@@ -326,6 +337,10 @@
 
         async function addItem(e) {
             e.preventDefault();
+            if (!db) {
+                alert('Нет подключения к базе! Проверьте, вставлены ли ключи Supabase.');
+                return;
+            }
             const input = document.getElementById('itemInput');
             const name = input.value.trim();
             if (!name) return;
@@ -347,10 +362,13 @@
             if (!error && data) {
                 items = items.map(i => i.id === tempId ? data : i);
                 render();
+            } else if (error) {
+                alert('Ошибка сохранения: ' + error.message);
             }
         }
 
         async function toggleItem(id) {
+            if (!db) return;
             const item = items.find(i => i.id === id);
             if (!item) return;
 
@@ -368,6 +386,7 @@
         }
 
         async function deleteItem(id) {
+            if (!db) return;
             haptic('medium');
             items = items.filter(i => i.id !== id);
             render();
@@ -379,6 +398,7 @@
         }
 
         async function clearBought() {
+            if (!db) return;
             haptic('heavy');
             const boughtIds = items.filter(i => i.is_bought).map(i => i.id);
             items = items.filter(i => !i.is_bought);
@@ -406,13 +426,15 @@
             return div.innerHTML;
         }
 
-        db.channel('items-changes')
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, () => {
-                loadItems();
-            })
-            .subscribe();
+        if (db) {
+            db.channel('items-changes')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, () => {
+                    loadItems();
+                })
+                .subscribe();
 
-        loadItems();
+            loadItems();
+        }
     </script>
 </body>
 </html>
