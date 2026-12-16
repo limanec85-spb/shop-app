@@ -3,80 +3,81 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Покупки</title>
+<title>Список покупок</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#18181b;--card:#27272a;--text:#f4f4f5;--hint:#a1a1aa;--btn:#3b82f6;--btn-t:#fff;--ok:#10b981;--err:#ef4444;--fs:16px}
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--text);padding:12px 12px 130px;min-height:100vh;font-size:var(--fs)}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px}
+:root{--bg:#18181b;--card:#27272a;--txt:#f4f4f5;--hint:#a1a1aa;--btn:#3b82f6;--btntxt:#fff;--ok:#10b981;--err:#ef4444;--fs:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);padding:12px 12px 95px;font-size:var(--fs)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px}
 .top h1{font-size:20px;font-weight:700;display:flex;align-items:center;gap:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
-.actions{display:flex;gap:6px;align-items:center}
-.ibtn{background:var(--card);color:var(--text);border:1px solid rgba(255,255,255,.1);padding:6px 10px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
-.ibtn.instore{background:#f59e0b;color:#000;border-color:#f59e0b}
-.banner{background:#f59e0b;color:#000;padding:8px 12px;border-radius:10px;margin-bottom:10px;display:none;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+.tbtns{display:flex;gap:6px;align-items:center}
+.sbtn{background:var(--card);color:var(--txt);border:1px solid rgba(255,255,255,.1);padding:6px 10px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
+.sbtn.in{background:#f59e0b;color:#000;border-color:#f59e0b}
+.banner{background:#f59e0b;color:#000;padding:8px 12px;border-radius:10px;margin-bottom:10px;display:none;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
 .banner.show{display:flex}
-.stores{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;scrollbar-width:none}
+.banner button{background:#000;color:#fff;border:none;padding:4px 10px;border-radius:8px;font-size:12px}
+.stores{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
 .stores::-webkit-scrollbar{display:none}
-.stab{background:var(--card);color:var(--hint);padding:6px 12px;border-radius:16px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:6px}
-.stab.act{background:var(--btn);color:var(--btn-t)}
+.st{background:var(--card);color:var(--hint);padding:6px 12px;border-radius:16px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:6px}
+.st.act{background:var(--btn);color:var(--btntxt)}
+.st .x{opacity:.7;font-size:12px}
 .tabs{display:flex;gap:6px;margin-bottom:12px}
-.tab{flex:1;padding:7px 4px;text-align:center;background:var(--card);color:var(--hint);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
-.tab.act{background:var(--btn);color:var(--btn-t)}
+.tab{flex:1;text-align:center;padding:7px 4px;background:var(--card);color:var(--hint);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
+.tab.act{background:var(--btn);color:var(--btntxt)}
 .dept{margin-bottom:14px}
-.dept-t{font-size:12px;font-weight:700;color:var(--hint);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;padding-left:4px}
-.item{display:flex;align-items:center;justify-content:space-between;background:var(--card);padding:10px 12px;border-radius:12px;margin-bottom:6px;gap:8px}
+.dtitle{font-size:12px;font-weight:700;color:var(--hint);text-transform:uppercase;letter-spacing:.5px;margin:0 0 6px 4px}
+.item{background:var(--card);padding:11px 12px;border-radius:12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ileft{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;min-width:0}
 .chk{width:22px;height:22px;border-radius:7px;border:2px solid var(--hint);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.item.bought .chk{background:var(--ok);border-color:var(--ok)}
-.item.bought .chk::after{content:'✓';color:#fff;font-size:14px;font-weight:700}
+.item.b .chk{background:var(--ok);border-color:var(--ok)}
+.item.b .chk::after{content:'✓';color:#fff;font-size:14px;font-weight:700}
 .iinfo{display:flex;flex-direction:column;gap:2px;min-width:0}
 .iname{font-weight:500;word-break:break-word}
-.item.bought .iname{text-decoration:line-through;color:var(--hint)}
-.inote{font-size:12px;color:#fbbf24}
-.ithumb{width:36px;height:36px;border-radius:8px;object-fit:cover;flex-shrink:0;cursor:pointer}
-.qty{background:rgba(255,255,255,.08);padding:3px 8px;border-radius:8px;font-size:12px;color:var(--hint);white-space:nowrap}
-.ebtn{background:none;border:none;color:var(--hint);font-size:16px;padding:4px;cursor:pointer}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:var(--bg);padding:10px 12px 14px;border-top:1px solid rgba(255,255,255,.08);display:flex;gap:6px;align-items:center}
-.inp{flex:1;background:var(--card);border:1px solid rgba(255,255,255,.12);color:var(--text);padding:10px 12px;border-radius:12px;font-size:15px;outline:none;min-width:0}
-.cbtn{background:var(--card);color:var(--text);border:1px solid rgba(255,255,255,.12);width:42px;height:42px;border-radius:12px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.sbtn{background:var(--btn);color:var(--btn-t);border:none;width:42px;height:42px;border-radius:12px;font-size:18px;font-weight:700;cursor:pointer;flex-shrink:0}
-.toast{position:fixed;top:14px;left:14px;right:14px;background:var(--ok);color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:600;z-index:999;transform:translateY(-120px);transition:transform .25s;visibility:hidden;text-align:center}
-.toast.show{transform:translateY(0);visibility:visible}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:1000}
+.item.b .iname{text-decoration:line-through;color:var(--hint)}
+.imeta{font-size:12px;color:var(--hint);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.badge{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px}
+.note{font-size:12px;color:#fbbf24}
+.thumb{width:34px;height:34px;border-radius:6px;object-fit:cover;flex-shrink:0;cursor:pointer}
+.iright{display:flex;align-items:center;gap:4px}
+.ibtn{background:none;border:none;color:var(--hint);font-size:16px;padding:4px 6px;cursor:pointer}
+.bar{position:fixed;bottom:0;left:0;right:0;background:var(--bg);padding:10px 12px;border-top:1px solid rgba(255,255,255,.08);display:flex;gap:6px;align-items:center;z-index:20}
+.inp{flex:1;background:var(--card);color:var(--txt);border:1px solid rgba(255,255,255,.1);padding:11px 12px;border-radius:12px;font-size:15px;outline:none;min-width:0}
+.cbtn{background:var(--card);color:var(--txt);border:1px solid rgba(255,255,255,.1);width:42px;height:42px;border-radius:12px;font-size:18px;cursor:pointer;flex-shrink:0}
+.cbtn.send{background:var(--btn);color:var(--btntxt);border:none;font-weight:700}
+.toast{position:fixed;top:14px;left:12px;right:12px;background:var(--ok);color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:600;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.4);visibility:hidden;opacity:0;transform:translateY(-20px);transition:all .25s}
+.toast.show{visibility:visible;opacity:1;transform:translateY(0)}
+.toast.err{background:var(--err)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal.open{display:flex}
-.mcard{background:var(--card);color:var(--text);padding:16px;border-radius:16px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px}
-.mcard h3{font-size:17px;margin-bottom:4px}
-.mcard input,.mcard select{background:var(--bg);color:var(--text);border:1px solid rgba(255,255,255,.15);padding:10px;border-radius:10px;font-size:14px;width:100%}
-.mrow{display:flex;gap:8px;margin-top:4px}
-.mbtn{flex:1;padding:10px;border-radius:10px;border:none;font-weight:600;cursor:pointer;background:var(--btn);color:var(--btn-t)}
-.mbtn.sec{background:rgba(255,255,255,.1);color:var(--text)}
-.mbtn.del{background:var(--err);color:#fff}
+.mbox{background:var(--card);color:var(--txt);width:100%;max-width:400px;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;max-height:90vh;overflow-y:auto}
+.mbox h3{font-size:17px}
+.mbox input,.mbox select{width:100%;background:var(--bg);color:var(--txt);border:1px solid rgba(255,255,255,.15);padding:10px;border-radius:10px;font-size:15px}
+.mbtns{display:flex;gap:8px;margin-top:4px}
+.mbtns button{flex:1;padding:10px;border-radius:10px;border:none;font-weight:600;cursor:pointer;font-size:14px}
+.bpri{background:var(--btn);color:var(--btntxt)}
+.bsec{background:rgba(255,255,255,.1);color:var(--txt)}
+.bdng{background:var(--err);color:#fff}
 video{width:100%;border-radius:12px;background:#000;max-height:55vh;object-fit:cover}
 .empty{text-align:center;color:var(--hint);margin-top:40px;font-size:14px}
 </style>
 </head>
 <body>
-
 <div class="toast" id="toast"></div>
+<div class="banner" id="storeBanner"><span id="bannerTxt">🛒 В магазине</span><button onclick="toggleInStore(false)">Вышел</button></div>
 
 <div class="top">
   <h1><span class="dot"></span>Покупки</h1>
-  <div class="actions">
-    <button class="ibtn" id="storeStatusBtn" onclick="toggleInStore()">🛒 В магазине</button>
-    <button class="ibtn" onclick="openClearModal()">Очистить</button>
-    <button class="ibtn" onclick="openModal('settingsModal')">⚙️</button>
+  <div class="tbtns">
+    <button class="sbtn" id="inStoreBtn" onclick="toggleInStore()">🛒 В магазине</button>
+    <button class="sbtn" onclick="openModal('clearModal')">Очистить</button>
+    <button class="sbtn" onclick="openModal('setModal')">⚙️</button>
   </div>
 </div>
 
-<div class="banner" id="storeBanner">
-  <span id="bannerText">🛒 В магазине</span>
-  <button class="ibtn" style="padding:3px 8px;background:#000;color:#fff" onclick="toggleInStore(false)">Вышел</button>
-</div>
-
-<div class="stores" id="storesBar"></div>
+<div class="stores" id="storeTabs"></div>
 
 <div class="tabs">
   <div class="tab act" onclick="setFilter('all',this)">Все</div>
@@ -87,261 +88,199 @@ video{width:100%;border-radius:12px;background:#000;max-height:55vh;object-fit:c
 
 <div id="listArea"><div class="empty">Загрузка списка...</div></div>
 
-<form class="bottom" onsubmit="handleSend(event)">
-  <button type="button" class="cbtn" onclick="openCamera()" title="Камера">📷</button>
-  <input type="text" id="mainInp" class="inp" placeholder="Молоко, хлеб, всё для оливье..." autocomplete="off">
-  <button type="submit" class="sbtn">↑</button>
+<form class="bar" onsubmit="sendText(event)">
+  <button type="button" class="cbtn" onclick="openCam()" title="Фотокамера">📷</button>
+  <input class="inp" id="txtInp" placeholder="Молоко, хлеб или всё для оливье..." autocomplete="off">
+  <button type="submit" class="cbtn send" id="sendBtn">↑</button>
 </form>
 
 <!-- Камера -->
 <div class="modal" id="camModal">
-  <div class="mcard">
-    <h3>📷 Фото для ИИ</h3>
-    <video id="camVideo" autoplay playsinline></video>
-    <canvas id="camCanvas" style="display:none"></canvas>
-    <input type="file" id="fileInp" accept="image/*" capture="environment" style="display:none" onchange="handleFilePick(event)">
-    <div class="mrow">
-      <button class="mbtn" onclick="snapPhoto()">📸 Снять</button>
-      <button class="mbtn sec" onclick="document.getElementById('fileInp').click()">🖼 Галерея</button>
-      <button class="mbtn sec" onclick="closeCamera()">✕</button>
+  <div class="mbox">
+    <h3>📷 Фото упаковки, списка или чека</h3>
+    <video id="camVid" autoplay playsinline></video>
+    <canvas id="camCnv" style="display:none"></canvas>
+    <input type="file" id="fileInp" accept="image/*" capture="environment" style="display:none" onchange="handleFile(event)">
+    <div class="mbtns">
+      <button class="bpri" onclick="snapCam()">📸 Снять и распознать</button>
+      <button class="bsec" onclick="document.getElementById('fileInp').click()">🖼 Галерея / Сист. камера</button>
     </div>
+    <button class="sbtn" onclick="closeCam()">Закрыть</button>
   </div>
 </div>
 
-<!-- Редактирование товара -->
+<!-- Редактирование -->
 <div class="modal" id="editModal">
-  <div class="mcard">
+  <div class="mbox">
     <h3>Редактировать товар</h3>
-    <input type="hidden" id="editId">
-    <input type="text" id="editName" placeholder="Название">
-    <input type="text" id="editQty" placeholder="Количество (напр. 2 шт, 1 л)">
-    <select id="editCat">
-      <option>Продукты</option><option>Молочное</option><option>Мясо и рыба</option>
-      <option>Овощи и фрукты</option><option>Напитки</option><option>Бытовая химия</option>
+    <input id="edName" placeholder="Название">
+    <input id="edQty" placeholder="Количество (напр. 2 л, 500 г)">
+    <select id="edCat">
+      <option>Молочное</option><option>Овощи и фрукты</option><option>Мясо и рыба</option>
+      <option>Продукты</option><option>Напитки</option><option>Бытовая химия</option>
       <option>Аптека</option><option>Прочее</option>
     </select>
-    <select id="editStore"></select>
-    <input type="text" id="editNote" placeholder="Заметка (напр. 3.2%, без сахара)">
-    <input type="file" id="editPhotoInp" accept="image/*" onchange="handleItemPhoto(event)">
-    <img id="editPhotoPreview" style="max-height:100px;border-radius:8px;display:none;object-fit:contain">
-    <div class="mrow">
-      <button class="mbtn" onclick="saveEdit()">Сохранить</button>
-      <button class="mbtn del" onclick="deleteEditItem()">Удалить</button>
-      <button class="mbtn sec" onclick="closeModal('editModal')">Отмена</button>
+    <select id="edStore"></select>
+    <input id="edNote" placeholder="Пометка (напр. 3.2% в бутылке)">
+    <input type="file" id="edPhotoInp" accept="image/*" style="display:none" onchange="attachItemPhoto(event)">
+    <button class="sbtn" onclick="document.getElementById('edPhotoInp').click()">📷 Прикрепить фото-пример</button>
+    <div id="edPhotoPrev"></div>
+    <div class="mbtns">
+      <button class="bpri" onclick="saveEdit()">Сохранить</button>
+      <button class="bsec" onclick="closeModal('editModal')">Отмена</button>
     </div>
   </div>
 </div>
 
 <!-- Очистка -->
 <div class="modal" id="clearModal">
-  <div class="mcard">
-    <h3>Очистить список</h3>
-    <button class="mbtn" onclick="clearItems(true)">Удалить только купленные</button>
-    <button class="mbtn del" onclick="clearItems(false)">Очистить весь список полностью</button>
-    <button class="mbtn sec" onclick="closeModal('clearModal')">Отмена</button>
+  <div class="mbox">
+    <h3>Очистка списка</h3>
+    <button class="bsec" style="padding:12px" onclick="clearItems(true)">Удалить только купленные</button>
+    <button class="bdng" style="padding:12px" onclick="clearItems(false)">Очистить весь список полностью</button>
+    <button class="sbtn" onclick="closeModal('clearModal')">Отмена</button>
   </div>
 </div>
 
 <!-- Настройки -->
-<div class="modal" id="settingsModal">
-  <div class="mcard">
-    <h3>⚙️ Настройки</h3>
-    <button class="mbtn" onclick="addHomeShortcut()">📲 Добавить ярлык на рабочий стол</button>
-    <div class="mrow">
-      <button class="mbtn sec" onclick="applyPreset('#18181b','#27272a','#f4f4f5')">Тёмная</button>
-      <button class="mbtn sec" onclick="applyPreset('#f4f4f5','#ffffff','#18181b')">Светлая</button>
-      <button class="mbtn sec" onclick="applyPreset('#0f172a','#1e293b','#f8fafc')">Синяя</button>
+<div class="modal" id="setModal">
+  <div class="mbox">
+    <h3>Настройки оформления</h3>
+    <div class="mbtns">
+      <button class="bsec" onclick="applyTheme('#18181b','#27272a','#f4f4f5')">Тёмная</button>
+      <button class="bsec" onclick="applyTheme('#f4f4f5','#ffffff','#18181b')">Светлая</button>
+      <button class="bsec" onclick="applyTheme('#0f172a','#1e293b','#f8fafc')">Синяя</button>
     </div>
-    <label style="font-size:12px">Фон / Карточки / Текст:</label>
-    <div class="mrow">
-      <input type="color" id="cBg" onchange="saveTheme()">
-      <input type="color" id="cCard" onchange="saveTheme()">
-      <input type="color" id="cText" onchange="saveTheme()">
-    </div>
-    <select id="fSize" onchange="saveTheme()">
-      <option value="14px">Шрифт: Мелкий</option>
-      <option value="16px" selected>Шрифт: Обычный</option>
-      <option value="18px">Шрифт: Крупный</option>
-    </select>
-    <button class="mbtn sec" onclick="closeModal('settingsModal')">Закрыть</button>
+    <label style="font-size:13px">Фон: <input type="color" id="cBg" onchange="customColor()"></label>
+    <label style="font-size:13px">Карточки: <input type="color" id="cCard" onchange="customColor()"></label>
+    <label style="font-size:13px">Текст: <input type="color" id="cTxt" onchange="customColor()"></label>
+    <button class="bpri" style="padding:11px" onclick="addShortcut()">📲 Добавить ярлык на рабочий стол</button>
+    <button class="sbtn" onclick="closeModal('setModal')">Закрыть</button>
   </div>
 </div>
 
 <!-- Просмотр фото -->
 <div class="modal" id="imgModal" onclick="closeModal('imgModal')">
-  <img id="fullImg" style="max-width:95%;max-height:85vh;border-radius:12px">
+  <div class="mbox"><img id="fullImg" style="width:100%;border-radius:10px"></div>
 </div>
 
 <script>
-// ==========================================
-// ВСТАВЬТЕ ВАШ КЛЮЧ ОТ SUPABASE НИЖЕ:
 const SUPABASE_URL = 'https://evdqsnlgpyyipgguohhq.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_fcdphW1DiRCB4vmJuJOM0Q_g78wQTAH';
-// ==========================================
+const FUNC_URL = SUPABASE_URL + '/functions/v1/telegram-bot';
 
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 const userName = tg?.initDataUnsafe?.user?.first_name || 'Семья';
+const userId = tg?.initDataUnsafe?.user?.id || 0;
 
 let db = null;
-let items = [], stores = ['Общий'], freqItems = [];
-let curStore = 'Все', curFilter = 'all', camStream = null, tempPhotoB64 = '';
-let lastMaxId = 0;
+let items = [], stores = ['Общий', 'Пятёрочка', 'Магнит', 'Ozon', 'Аптека'], freq = [];
+let curStore = 'Все', curFilter = 'all', editId = null, editPhotoData = '', inStoreState = false, lastMaxId = 0, camStream = null;
 
-function playBeep() {
+function notify(msg, isErr = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  setTimeout(() => t.className = 'toast', 3000);
+  if (!isErr) beep();
+}
+
+function beep() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    [520, 780].forEach((f, idx) => {
+    [587, 880].forEach((f, i) => {
       const o = ctx.createOscillator(), g = ctx.createGain();
       o.frequency.value = f; g.gain.value = 0.08;
       o.connect(g); g.connect(ctx.destination);
-      o.start(ctx.currentTime + idx * 0.12);
-      o.stop(ctx.currentTime + idx * 0.12 + 0.1);
+      o.start(ctx.currentTime + i * 0.12); o.stop(ctx.currentTime + i * 0.12 + 0.12);
     });
-  } catch(e) {}
-}
-
-function showToast(msg, isErr = false) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.style.background = isErr ? 'var(--err)' : 'var(--ok)';
-  t.classList.add('show');
-  if (!isErr) playBeep();
-  setTimeout(() => t.classList.remove('show'), 3000);
-}
-
-function loadTheme() {
-  try {
-    const th = JSON.parse(localStorage.getItem('shop_theme') || '{}');
-    if (th.bg) document.documentElement.style.setProperty('--bg', th.bg);
-    if (th.card) document.documentElement.style.setProperty('--card', th.card);
-    if (th.text) document.documentElement.style.setProperty('--text', th.text);
-    if (th.fs) document.documentElement.style.setProperty('--fs', th.fs);
-    if (th.bg) document.getElementById('cBg').value = th.bg;
-    if (th.card) document.getElementById('cCard').value = th.card;
-    if (th.text) document.getElementById('cText').value = th.text;
-    if (th.fs) document.getElementById('fSize').value = th.fs;
-  } catch(e) {}
-}
-function applyPreset(bg, card, text) {
-  document.getElementById('cBg').value = bg;
-  document.getElementById('cCard').value = card;
-  document.getElementById('cText').value = text;
-  saveTheme();
-}
-function saveTheme() {
-  const th = {
-    bg: document.getElementById('cBg').value,
-    card: document.getElementById('cCard').value,
-    text: document.getElementById('cText').value,
-    fs: document.getElementById('fSize').value
-  };
-  localStorage.setItem('shop_theme', JSON.stringify(th));
-  loadTheme();
+  } catch (e) {}
 }
 
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-function openClearModal() { openModal('clearModal'); }
 
-function addHomeShortcut() {
-  if (tg && typeof tg.addToHomeScreen === 'function') {
-    tg.addToHomeScreen();
-    showToast('Запрос на ярлык отправлен');
-  } else {
-    alert('Нажмите три точки (⋮) в правом верхнем углу экрана -> «Добавить на главный экран»');
-  }
+function applyTheme(bg, card, txt) {
+  document.documentElement.style.setProperty('--bg', bg);
+  document.documentElement.style.setProperty('--card', card);
+  document.documentElement.style.setProperty('--txt', txt);
+  localStorage.setItem('sh_theme', JSON.stringify({ bg, card, txt }));
+}
+function customColor() {
+  applyTheme(document.getElementById('cBg').value, document.getElementById('cCard').value, document.getElementById('cTxt').value);
+}
+try {
+  const sv = JSON.parse(localStorage.getItem('sh_theme'));
+  if (sv) applyTheme(sv.bg, sv.card, sv.txt);
+} catch (e) {}
+
+function addShortcut() {
+  if (tg?.addToHomeScreen) { tg.addToHomeScreen(); notify('Запрос на ярлык отправлен'); }
+  else notify('Откройте меню браузера (⋮) -> Добавить на гл. экран');
 }
 
-async function initApp() {
-  loadTheme();
+async function init() {
   if (!SUPABASE_KEY || SUPABASE_KEY.includes('ВСТАВЬТЕ')) {
-    document.getElementById('listArea').innerHTML = '<div class="empty" style="color:#ef4444">Вставьте ваш SUPABASE_KEY в файл index.html!</div>';
+    document.getElementById('listArea').innerHTML = '<div class="empty" style="color:#ef4444">⚠️ Вставьте ваш ключ sb_publishable_... в строку SUPABASE_KEY в файле index.html</div>';
     return;
+  }
+  if (!window.supabase) {
+    document.getElementById('listArea').innerHTML = '<div class="empty" style="color:#ef4444">Ошибка загрузки библиотеки Supabase. Проверьте интернет.</div>';
+    return;
+  }
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  await loadAll(true);
+  setInterval(() => loadAll(false), 3500);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadAll(false); });
+}
+
+async function loadAll(first) {
+  if (!db) return;
+  const { data: itData, error: itErr } = await db.from('items').select('*').order('is_bought', { ascending: true }).order('created_at', { ascending: false });
+  if (itErr) {
+    if (first) document.getElementById('listArea').innerHTML = '<div class="empty" style="color:#ef4444">Ошибка базы: ' + itErr.message + '</div>';
+    return;
+  }
+  if (itData) {
+    const maxId = itData.reduce((m, x) => Math.max(m, x.id || 0), 0);
+    if (!first && lastMaxId > 0 && maxId > lastMaxId) notify('🔔 Добавлены новые покупки!');
+    lastMaxId = maxId;
+    items = itData;
   }
   try {
-    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    await syncAll(true);
-    setInterval(() => syncAll(false), 3500);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncAll(false); });
-  } catch (e) {
-    document.getElementById('listArea').innerHTML = '<div class="empty">Ошибка запуска: ' + e.message + '</div>';
-  }
-}
-
-async function syncAll(initial) {
-  if (!db) return;
-  const [resItems, resStores, resFreq, resStatus] = await Promise.all([
-    db.from('items').select('*').order('is_bought', { ascending: true }).order('id', { ascending: false }),
-    db.from('stores').select('*').order('id', { ascending: true }),
-    db.from('frequent_items').select('*').order('buy_count', { ascending: false }).limit(30),
-    db.from('app_status').select('*').eq('id', 1).maybeSingle()
-  ]);
-
-  if (resItems.error) {
-    if (initial) document.getElementById('listArea').innerHTML = '<div class="empty">Ошибка базы: ' + resItems.error.message + '</div>';
-    return;
-  }
-
-  const newItems = resItems.data || [];
-  const maxId = newItems.reduce((m, i) => Math.max(m, i.id || 0), 0);
-  if (!initial && maxId > lastMaxId && lastMaxId > 0) {
-    showToast('Список обновлён! 🛒');
-  }
-  lastMaxId = maxId;
-  items = newItems;
-
-  if (resStores.data) {
-    stores = ['Все', 'Общий', ...resStores.data.map(s => s.name).filter(n => n !== 'Общий')];
-  }
-  if (resFreq.data) freqItems = resFreq.data;
-
-  if (resStatus.data) {
-    const st = resStatus.data;
-    const btn = document.getElementById('storeStatusBtn');
-    const ban = document.getElementById('storeBanner');
-    if (st.is_in_store) {
-      btn.classList.add('instore');
-      ban.classList.add('show');
-      document.getElementById('bannerText').textContent = `🛒 ${st.user_name} в магазине (${st.store_name})`;
-    } else {
-      btn.classList.remove('instore');
-      ban.classList.remove('show');
+    const { data: stData } = await db.from('stores').select('name').order('id');
+    if (stData && stData.length) stores = ['Общий', ...stData.map(s => s.name).filter(n => n !== 'Общий')];
+  } catch (e) {}
+  try {
+    const { data: frData } = await db.from('frequent_items').select('*').order('buy_count', { ascending: false }).limit(30);
+    if (frData) freq = frData;
+  } catch (e) {}
+  try {
+    const { data: appSt } = await db.from('app_status').select('*').eq('id', 1).single();
+    if (appSt) {
+      inStoreState = appSt.is_in_store;
+      document.getElementById('inStoreBtn').classList.toggle('in', inStoreState);
+      const b = document.getElementById('storeBanner');
+      b.classList.toggle('show', inStoreState);
+      document.getElementById('bannerTxt').textContent = `🛒 ${appSt.user_name} в магазине (${appSt.store_name})`;
     }
-  }
-
+  } catch (e) {}
   renderStores();
   renderList();
 }
 
 function renderStores() {
-  const bar = document.getElementById('storesBar');
-  bar.innerHTML = stores.map(s => {
-    const canDel = s !== 'Все' && s !== 'Общий';
-    return `<div class="stab ${curStore === s ? 'act' : ''}" onclick="selectStore('${esc(s)}')">
-      <span>${esc(s)}</span>
-      ${canDel ? `<span onclick="event.stopPropagation();delStore('${esc(s)}')" style="opacity:.6">✕</span>` : ''}
-    </div>`;
-  }).join('') + `<div class="stab" onclick="addStore()">+ Магазин</div>`;
+  const all = ['Все', ...stores];
+  document.getElementById('storeTabs').innerHTML = all.map(s => `
+    <div class="st ${curStore === s ? 'act' : ''}" onclick="setStore('${s}')">
+      <span>${s}</span>
+      ${!['Все', 'Общий'].includes(s) ? `<span class="x" onclick="event.stopPropagation();delStore('${s}')">✕</span>` : ''}
+    </div>
+  `).join('') + `<div class="st" onclick="addStore()">+ Магазин</div>`;
 }
 
-function selectStore(s) { curStore = s; renderStores(); renderList(); }
-
-async function addStore() {
-  const name = prompt('Название магазина:');
-  if (!name || !name.trim()) return;
-  await db.from('stores').insert([{ name: name.trim() }]);
-  curStore = name.trim();
-  syncAll(false);
-}
-
-async function delStore(name) {
-  if (!confirm(`Удалить вкладку «${name}»?`)) return;
-  await db.from('stores').delete().eq('name', name);
-  if (curStore === name) curStore = 'Все';
-  syncAll(false);
-}
-
+function setStore(s) { curStore = s; renderStores(); renderList(); }
 function setFilter(f, el) {
   curFilter = f;
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('act'));
@@ -349,18 +288,31 @@ function setFilter(f, el) {
   renderList();
 }
 
+async function addStore() {
+  const n = prompt('Название магазина:');
+  if (!n || !n.trim() || !db) return;
+  await db.from('stores').insert([{ name: n.trim() }]);
+  await loadAll(false);
+}
+
+async function delStore(n) {
+  if (!confirm('Удалить магазин ' + n + '?') || !db) return;
+  await db.from('stores').delete().eq('name', n);
+  if (curStore === n) curStore = 'Все';
+  await loadAll(false);
+}
+
 function renderList() {
   const area = document.getElementById('listArea');
   if (curFilter === 'freq') {
-    if (!freqItems.length) { area.innerHTML = '<div class="empty">История частых покупок пока пуста ⭐</div>'; return; }
-    area.innerHTML = freqItems.map(f => `
+    if (!freq.length) { area.innerHTML = '<div class="empty">История частых покупок пока пуста ⭐</div>'; return; }
+    area.innerHTML = freq.map(f => `
       <div class="item">
-        <div class="iinfo" style="flex:1">
-          <span class="iname">${esc(f.name)} <span class="qty">×${f.buy_count}</span></span>
-          <span style="font-size:12px;color:var(--hint)">${esc(f.category)} • ${esc(f.quantity || '1 шт')}</span>
+        <div class="iinfo"><span class="iname">${f.name}</span><span class="imeta">${f.category} • ${f.quantity} • ×${f.buy_count}</span></div>
+        <div class="iright">
+          <button class="sbtn" onclick="reAddFreq(${f.id})">+ В список</button>
+          <button class="ibtn" onclick="delFreq(${f.id})">✕</button>
         </div>
-        <button class="ibtn" style="background:var(--btn);color:#fff" onclick="addFromFreq(${f.id})">+ В список</button>
-        <button class="ebtn" onclick="delFreq(${f.id})">✕</button>
       </div>
     `).join('');
     return;
@@ -381,19 +333,25 @@ function renderList() {
 
   area.innerHTML = Object.keys(groups).map(cat => `
     <div class="dept">
-      <div class="dept-t">${esc(cat)}</div>
+      <div class="dtitle">${cat}</div>
       ${groups[cat].map(i => `
-        <div class="item ${i.is_bought ? 'bought' : ''}">
+        <div class="item ${i.is_bought ? 'b' : ''}">
           <div class="ileft" onclick="toggleItem(${i.id})">
             <div class="chk"></div>
             <div class="iinfo">
-              <span class="iname">${esc(i.name)}</span>
-              ${i.note ? `<span class="inote">📝 ${esc(i.note)}</span>` : ''}
+              <span class="iname">${i.name}</span>
+              <div class="imeta">
+                <span class="badge">${i.quantity || '1 шт'}</span>
+                ${curStore === 'Все' && i.store && i.store !== 'Общий' ? `<span class="badge">${i.store}</span>` : ''}
+                ${i.note ? `<span class="note">📝 ${i.note}</span>` : ''}
+              </div>
             </div>
           </div>
-          ${i.photo_url ? `<img src="${i.photo_url}" class="ithumb" onclick="viewImg('${i.photo_url}')">` : ''}
-          <span class="qty">${esc(i.quantity || '1 шт')}</span>
-          <button class="ebtn" onclick="openEdit(${i.id})">✎</button>
+          ${i.photo_url ? `<img class="thumb" src="${i.photo_url}" onclick="showFullImg('${i.photo_url}')">` : ''}
+          <div class="iright">
+            <button class="ibtn" onclick="openEdit(${i.id})">✎</button>
+            <button class="ibtn" onclick="delItem(${i.id})">✕</button>
+          </div>
         </div>
       `).join('')}
     </div>
@@ -402,7 +360,7 @@ function renderList() {
 
 async function toggleItem(id) {
   const it = items.find(x => x.id === id);
-  if (!it) return;
+  if (!it || !db) return;
   it.is_bought = !it.is_bought;
   renderList();
   await db.from('items').update({ is_bought: it.is_bought }).eq('id', id);
@@ -411,214 +369,203 @@ async function toggleItem(id) {
 
 async function saveToFreq(it) {
   try {
-    const { data } = await db.from('frequent_items').select('*').eq('name', it.name).maybeSingle();
-    if (data) {
-      await db.from('frequent_items').update({ buy_count: (data.buy_count || 1) + 1, last_used: new Date().toISOString() }).eq('id', data.id);
-    } else {
-      await db.from('frequent_items').insert([{ name: it.name, category: it.category || 'Прочее', quantity: it.quantity || '1 шт', store: it.store || 'Общий', buy_count: 1 }]);
-    }
-  } catch(e) {}
+    const { data } = await db.from('frequent_items').select('*').eq('name', it.name).single();
+    if (data) await db.from('frequent_items').update({ buy_count: data.buy_count + 1, last_used: new Date().toISOString() }).eq('id', data.id);
+    else await db.from('frequent_items').insert([{ name: it.name, category: it.category, quantity: it.quantity, store: it.store || 'Общий', buy_count: 1 }]);
+  } catch (e) {}
 }
 
-async function addFromFreq(id) {
-  const f = freqItems.find(x => x.id === id);
-  if (!f) return;
+async function reAddFreq(fid) {
+  const f = freq.find(x => x.id === fid);
+  if (!f || !db) return;
   const st = curStore === 'Все' ? (f.store || 'Общий') : curStore;
-  await db.from('items').insert([{ name: f.name, category: f.category, quantity: f.quantity || '1 шт', store: st, is_bought: false }]);
-  showToast(`Добавлено: ${f.name}`);
-  syncAll(false);
+  await db.from('items').insert([{ name: f.name, category: f.category, quantity: f.quantity, store: st, is_bought: false }]);
+  notify('Добавлено: ' + f.name);
+  await loadAll(false);
 }
 
-async function delFreq(id) {
-  await db.from('frequent_items').delete().eq('id', id);
-  syncAll(false);
+async function delFreq(fid) {
+  if (!db) return;
+  await db.from('frequent_items').delete().eq('id', fid);
+  await loadAll(false);
 }
 
-async function handleSend(e) {
-  e.preventDefault();
-  const inp = document.getElementById('mainInp');
-  const text = inp.value.trim();
-  if (!text) return;
-  inp.value = '';
-  const defStore = curStore === 'Все' ? 'Общий' : curStore;
-
-  try {
-    const res = await fetch(SUPABASE_URL + '/functions/v1/telegram-bot', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY },
-      body: JSON.stringify({ source: 'miniapp', text, default_store: defStore, sender_name: userName })
-    });
-    if (res.ok) {
-      showToast('Распознано и добавлено! ✅');
-      syncAll(false);
-      return;
-    }
-  } catch(err) {}
-
-  await db.from('items').insert([{ name: text, category: 'Прочее', quantity: '1 шт', store: defStore, is_bought: false }]);
-  showToast('Добавлено в список');
-  syncAll(false);
-}
-
-async function toggleInStore(forceState) {
-  const btn = document.getElementById('storeStatusBtn');
-  const next = typeof forceState === 'boolean' ? forceState : !btn.classList.contains('instore');
-  const stName = curStore === 'Все' ? 'Общий' : curStore;
-  await db.from('app_status').upsert({ id: 1, is_in_store: next, store_name: stName, user_name: userName, updated_at: new Date().toISOString() });
-  if (next) {
-    fetch(SUPABASE_URL + '/functions/v1/telegram-bot', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY },
-      body: JSON.stringify({ source: 'in_store', store_name: stName, sender_name: userName })
-    }).catch(()=>{});
-  }
-  syncAll(false);
-}
-
-function openEdit(id) {
-  const it = items.find(x => x.id === id);
-  if (!it) return;
-  document.getElementById('editId').value = it.id;
-  document.getElementById('editName').value = it.name;
-  document.getElementById('editQty').value = it.quantity || '1 шт';
-  document.getElementById('editCat').value = it.category || 'Прочее';
-  document.getElementById('editNote').value = it.note || '';
-  tempPhotoB64 = it.photo_url || '';
-  const prev = document.getElementById('editPhotoPreview');
-  if (tempPhotoB64) { prev.src = tempPhotoB64; prev.style.display = 'block'; } else { prev.style.display = 'none'; }
-
-  const sel = document.getElementById('editStore');
-  sel.innerHTML = stores.filter(s => s !== 'Все').map(s => `<option ${s === (it.store || 'Общий') ? 'selected' : ''}>${esc(s)}</option>`).join('');
-  openModal('editModal');
-}
-
-function handleItemPhoto(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  compressImg(file, 450, (b64) => {
-    tempPhotoB64 = b64;
-    const prev = document.getElementById('editPhotoPreview');
-    prev.src = b64; prev.style.display = 'block';
-  });
-}
-
-async function saveEdit() {
-  const id = Number(document.getElementById('editId').value);
-  await db.from('items').update({
-    name: document.getElementById('editName').value.trim(),
-    quantity: document.getElementById('editQty').value.trim() || '1 шт',
-    category: document.getElementById('editCat').value,
-    store: document.getElementById('editStore').value,
-    note: document.getElementById('editNote').value.trim(),
-    photo_url: tempPhotoB64
-  }).eq('id', id);
-  closeModal('editModal');
-  syncAll(false);
-}
-
-async function deleteEditItem() {
-  const id = Number(document.getElementById('editId').value);
-  await db.from('items').delete().eq('id', id);
-  closeModal('editModal');
-  syncAll(false);
+async function delItem(id) {
+  items = items.filter(x => x.id !== id);
+  renderList();
+  if (db) await db.from('items').delete().eq('id', id);
 }
 
 async function clearItems(onlyBought) {
+  closeModal('clearModal');
+  if (!db) return;
   let q = db.from('items').delete();
   if (onlyBought) q = q.eq('is_bought', true);
   else q = q.gt('id', 0);
   if (curStore !== 'Все') q = q.eq('store', curStore);
   await q;
-  closeModal('clearModal');
-  syncAll(false);
+  notify('Очищено');
+  await loadAll(false);
 }
 
-function viewImg(src) {
+function openEdit(id) {
+  const it = items.find(x => x.id === id);
+  if (!it) return;
+  editId = id;
+  editPhotoData = it.photo_url || '';
+  document.getElementById('edName').value = it.name;
+  document.getElementById('edQty').value = it.quantity || '1 шт';
+  document.getElementById('edCat').value = it.category || 'Прочее';
+  document.getElementById('edStore').innerHTML = stores.map(s => `<option ${s === (it.store || 'Общий') ? 'selected' : ''}>${s}</option>`).join('');
+  document.getElementById('edNote').value = it.note || '';
+  document.getElementById('edPhotoPrev').innerHTML = editPhotoData ? `<img src="${editPhotoData}" style="width:80px;border-radius:8px">` : '';
+  openModal('editModal');
+}
+
+function attachItemPhoto(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  compressImg(f, 500, b64 => {
+    editPhotoData = b64;
+    document.getElementById('edPhotoPrev').innerHTML = `<img src="${b64}" style="width:80px;border-radius:8px">`;
+  });
+}
+
+async function saveEdit() {
+  if (!editId || !db) return;
+  const upd = {
+    name: document.getElementById('edName').value.trim(),
+    quantity: document.getElementById('edQty').value.trim() || '1 шт',
+    category: document.getElementById('edCat').value,
+    store: document.getElementById('edStore').value,
+    note: document.getElementById('edNote').value.trim(),
+    photo_url: editPhotoData
+  };
+  closeModal('editModal');
+  await db.from('items').update(upd).eq('id', editId);
+  notify('Сохранено');
+  await loadAll(false);
+}
+
+function showFullImg(src) {
   document.getElementById('fullImg').src = src;
   openModal('imgModal');
 }
 
-// Камера
-async function openCamera() {
+async function toggleInStore(force) {
+  if (!db) return;
+  const next = typeof force === 'boolean' ? force : !inStoreState;
+  const st = curStore === 'Все' ? 'Общий' : curStore;
+  await db.from('app_status').upsert({ id: 1, is_in_store: next, store_name: st, user_name: userName, updated_at: new Date().toISOString() });
+  await loadAll(false);
+  if (next) {
+    fetch(FUNC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY },
+      body: JSON.stringify({ source: 'in_store', user_name: userName, user_id: userId, store_name: st })
+    }).catch(() => {});
+  }
+}
+
+async function sendText(e) {
+  e.preventDefault();
+  const inp = document.getElementById('txtInp');
+  const txt = inp.value.trim();
+  if (!txt || !db) return;
+  inp.value = '';
+  const btn = document.getElementById('sendBtn');
+  btn.textContent = '⏳';
+  const st = curStore === 'Все' ? 'Общий' : curStore;
+  try {
+    const r = await fetch(FUNC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY },
+      body: JSON.stringify({ source: 'miniapp', text: txt, default_store: st, user_name: userName, user_id: userId })
+    });
+    if (!r.ok) throw new Error();
+    notify('Добавлено через ИИ');
+  } catch (err) {
+    await db.from('items').insert([{ name: txt, category: 'Прочее', quantity: '1 шт', store: st, is_bought: false }]);
+    notify('Добавлено: ' + txt);
+  }
+  btn.textContent = '↑';
+  await loadAll(false);
+}
+
+async function openCam() {
   openModal('camModal');
   try {
     camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-    document.getElementById('camVideo').srcObject = camStream;
-  } catch(e) {
-    closeCamera();
+    document.getElementById('camVid').srcObject = camStream;
+  } catch (e) {
+    closeCam();
     document.getElementById('fileInp').click();
   }
 }
 
-function closeCamera() {
+function closeCam() {
   if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
   closeModal('camModal');
 }
 
-function snapPhoto() {
-  const v = document.getElementById('camVideo');
-  const c = document.getElementById('camCanvas');
+function snapCam() {
+  const v = document.getElementById('camVid');
+  const c = document.getElementById('camCnv');
   if (!v.videoWidth) return;
-  const scale = Math.min(1, 800 / v.videoWidth);
+  const scale = Math.min(1, 900 / v.videoWidth);
   c.width = v.videoWidth * scale;
   c.height = v.videoHeight * scale;
   c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
   const b64 = c.toDataURL('image/jpeg', 0.75);
-  closeCamera();
+  closeCam();
   sendPhotoToAI(b64);
 }
 
-function handleFilePick(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  closeCamera();
-  compressImg(file, 800, (b64) => sendPhotoToAI(b64));
+function handleFile(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  closeCam();
+  compressImg(f, 900, b64 => sendPhotoToAI(b64));
 }
 
 function compressImg(file, maxW, cb) {
-  const reader = new FileReader();
-  reader.onload = (ev) => {
+  const r = new FileReader();
+  r.onload = ev => {
     const img = new Image();
     img.onload = () => {
       const c = document.createElement('canvas');
-      const scale = Math.min(1, maxW / img.width);
-      c.width = img.width * scale; c.height = img.height * scale;
+      const s = Math.min(1, maxW / img.width);
+      c.width = img.width * s; c.height = img.height * s;
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       cb(c.toDataURL('image/jpeg', 0.75));
     };
     img.src = ev.target.result;
   };
-  reader.readAsDataURL(file);
+  r.readAsDataURL(file);
 }
 
 async function sendPhotoToAI(b64) {
-  showToast('Анализирую фото... ⏳');
-  const defStore = curStore === 'Все' ? 'Общий' : curStore;
+  notify('🔍 Анализирую фото...');
+  const st = curStore === 'Все' ? 'Общий' : curStore;
   try {
-    const res = await fetch(SUPABASE_URL + '/functions/v1/telegram-bot', {
+    const r = await fetch(FUNC_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY },
-      body: JSON.stringify({ source: 'miniapp_photo', image_base64: b64, default_store: defStore, sender_name: userName })
+      body: JSON.stringify({ source: 'miniapp_photo', image_base64: b64, default_store: st, user_name: userName, user_id: userId })
     });
-    const data = await res.json();
-    if (data.ok) {
-      showToast(data.message || 'Фото распознано! ✅');
-      syncAll(false);
+    const d = await r.json();
+    if (d.ok) {
+      notify(d.message || '✅ Фото распознано!');
+      await loadAll(false);
     } else {
-      showToast(data.error || 'Не удалось распознать фото', true);
+      notify(d.error || 'Не удалось распознать фото', true);
     }
-  } catch(e) {
-    showToast('Ошибка отправки фото', true);
+  } catch (e) {
+    notify('Ошибка отправки фото', true);
   }
 }
 
-function esc(s) {
-  const d = document.createElement('div');
-  d.textContent = s == null ? '' : String(s);
-  return d.innerHTML;
-}
-
-initApp();
+init();
 </script>
 </body>
 </html>
